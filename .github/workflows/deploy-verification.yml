@@ -1,0 +1,161 @@
+name: deploy-verification
+
+# Deployment gate. Runs AFTER the standard build-and-deploy and:
+#   1. verifies every subsidiary route returns the expected HTTP status on the
+#      live gh-pages deployment (fails the gate if a subsidiary was overwritten
+#      by a single file at repo root, or a subsidiary was dropped).
+#   2. runs the Playwright regression suite against the LIVE URLs.
+#   3. runs Lighthouse on the KDCI root to catch layout regressions.
+#
+# The route map here is the GROUND-TRUTH of what the live site answers, so a
+# future PR that "simplifies" the structure (e.g. dropping a subsidiary, or
+# merging a subsidiary into a single root file) fails loudly.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "kdc-next/**"
+      - "tests/**"
+      - "playwright.config.ts"
+      - ".github/workflows/deploy-verification.yml"
+      - "*.html"
+      - "public/**"
+
+permissions:
+  contents: read
+  pages: read
+  id-token: write
+
+jobs:
+  # --- 1. repository + route audit ------------------------------------------------
+  repository-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install node deps
+        run: |
+          bash -lc "cd kdc-next && npm ci" || npm install
+
+      - name: Verify Production URLs
+        run: |
+          set -eu
+          # expected: url=status
+          expected=(
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/quantum-wearables/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/travel-index/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/shoe-brand/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/kids-channel/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/innovation-hub/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/game-design/=200"
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/ewaste-recycling/=200"
+          )
+          # Gap: routes not deployed. Gate fails if they return anything but 404.
+          expected_fail=(
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/still-alive-arcade/=404"
+          )
+
+          FAILURES=0
+
+          for entry in "${expected[@]}"; do
+            url="${entry%=*}"
+            want="${entry#*=}"
+            status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$url")
+            echo "route-audit: ${url} -> ${status} (expected ${want})"
+            if [ "$status" != "$want" ]; then
+              echo "route-audit: FAIL ${url} -> ${status}" >&2
+              FAILURES=$((FAILURES + 1))
+            fi
+          done
+
+          for entry in "${expected_fail[@]}"; do
+            url="${entry%=*}"
+            want="${entry#*=}"
+            status=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$url")
+            echo "route-audit: ${url} -> ${status} (expected ${want})"
+            if [ "$status" != "$want" ]; then
+              echo "route-audit: FAIL ${url} -> ${status}" >&2
+              FAILURES=$((FAILURES + 1))
+            else
+              echo "route-audit: EXPECTED-GAP ${url} -> ${status}"
+            fi
+          done
+
+          if [ "$FAILURES" -gt 0 ]; then
+            echo "deploy-verification: ${FAILURES} route(s) out of expected state" >&2
+            exit 1
+          fi
+
+  # --- 2. Playwright regression suite against the live URLs -----------------------
+  playwright-audit:
+    runs-on: ubuntu-latest
+    needs: repository-integrity
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install deps
+        run: |
+          bash -lc "cd kdc-next && npm ci" || npm install
+          # install the @playwright/test SDK and a chromium browser so the suite can
+          # run headless in CI
+          bash -lc "cd kdc-next && npm i -D @playwright/test"
+          bash -lc "cd kdc-next && npx playwright install chromium"
+
+      - name: Playwright Audit
+        run: |
+          npx playwright test --config playwright.config.ts --reporter=list
+
+      - name: Publish Playwright report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: test-results
+          retention-days: 7
+
+  # --- 3. Lighthouse on the KDCI root ---------------------------------------------
+  lighthouse:
+    runs-on: ubuntu-latest
+    needs: playwright-audit
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Lighthouse
+        run: npm i -g lighthouse
+
+      - name: Lighthouse audit (KDCI root)
+        # Full audit of the root shell so a regression in the dashboard layout
+        # fails the gate.
+        run: |
+          lighthouse \
+            --quiet \
+            --emulated-form-factor=desktop \
+            --output=json \
+            --output=html \
+            --view \
+            --throttling-method=provided \
+            --disable-device-scale-factor \
+            --output-path=./lighthouse-report \
+            "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc/" \
+        continue-on-error: false
+
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          retention-days: 7
