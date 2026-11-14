@@ -1,0 +1,19 @@
+# Node
+node_modules/
+npm-debug.log*
+npm-debug.log
+
+# Test results
+test-results/
+playwright-report/
+video-reports/
+
+# Local backups
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright config
+playwright.config.js

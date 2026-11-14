@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "collectedAt": "2026-11-13T00:00:00Z",
+  "routes": {
+    "kdci-root": { "status": 200, "note": "green" },
+    "travel-index": { "status": 200, "note": "green — Vagary Index" },
+    "quantum-wearables": { "status": 200, "note": "green" },
+    "still-alive-arcade": { "status": 404, "note": "gap — intentionally absent" },
+    "shoe-brand": { "status": 200, "note": "green" },
+    "kids-channel": { "status": 200, "note": "green" },
+    "innovation-hub": { "status": 200, "note": "green" },
+    "game-design": { "status": 200, "note": "green" },
+    "ewaste-recycling": { "status": 200, "note": "green" }
+  }
+}

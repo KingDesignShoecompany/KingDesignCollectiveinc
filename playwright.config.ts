@@ -12,9 +12,12 @@
  */
 import { defineConfig } from "@playwright/test";
 
+// Live production root of the KDCI platform.
+const KDCI_ROOT = "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc";
+
 export default defineConfig({
   // Live production root of the KDCI platform.
-  baseURL: "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc",
+  baseURL: KDCI_ROOT,
 
   testDir: "tests",
 
@@ -22,7 +25,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
 
   use: {
-    baseURL: "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc",
+    baseURL: KDCI_ROOT,
     // Only capture screenshots on failure so the golden tree stays clean and the
     // diff of a failing run is human-readable.
     screenshot: "only-on-failure",
@@ -44,13 +47,10 @@ export default defineConfig({
     ["list"]
   ],
 
-  retries: 2,
-
   projects: [
     {
       name: "chromium",
       use: { browserName: "chromium" },
     },
   ],
-});
 });
