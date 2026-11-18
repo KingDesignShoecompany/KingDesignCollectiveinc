@@ -9,17 +9,28 @@
  *
  * baseURL keeps every page.goto() free of repeated full URLs and is the single
  * place to re-point when an environment changes.
+ *
+ * NOTE ON ENVIRONMENT CONTRACT
+ * ============================
+ * This suite is the UI regression layer. It MUST run against a served
+ * application (local preview, or a deployed env). It does NOT and should not
+ * attempt to bypass GitHub Pages' CDN cache — that is a delivery-layer concern,
+ * handled by `repository-integrity` (curl) in deploy-verification.yml.
+ *
+ * CI sets BASE_URL (see deploy-verification.yml `playwright-audit` job) so the
+ * suite knows which environment to talk to. Locally `npm run preview` sets it
+ * automatically via the preview script in package.json.
  */
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
-  // Live production root of the KDCI platform.
-  // NOTE: GitHub Pages CDN caches the site. Bypass the cache in test mode by
-  // intercepting every request and stripping cache-control headers before they
-  // reach the network. We only reset headers; routes and URL rewriting are NOT
-  // done here — that keeps the spec code clean and the interception declarative.
-  // NOTE: no trailing slash — baseURL + "/" resolves to a valid absolute URL.
-  baseURL: "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc",
+  // Absolute base URL injected by the CI workflow (playwright-audit job). When
+  // run locally, npm run preview sets BASE_URL automatically via the preview
+  // script in package.json. The browser then hits the live site or the local
+  // preview — never a stale CDN edge.
+  baseURL:
+    process.env.BASE_URL ||
+    "https://kingdesignshoecompany.github.io/KingDesignCollectiveinc",
 
   testDir: "tests",
 
@@ -54,7 +65,7 @@ export default defineConfig({
 
   reporter: [
     ["html"],
-    ["list"]
+    ["list"],
   ],
 
   projects: [

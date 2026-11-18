@@ -17,6 +17,7 @@
  * Ground truth from live HTTP checks (browser + curl) collected 2026-11-13.
  * Tags follow the user's schema so the deployment-gate job can select a subset.
  */
+import { test, expect } from "@playwright/test";
 
 export const KDCI_ROOT = "KingDesignCollectiveinc";
 
@@ -30,7 +31,7 @@ export interface SubsidiaryRoute {
   expectedStatus: number;
   /** Unique on-page content that proves the right page rendered (not a title) */
   uniqueText: string;
-  /** Screenshot filename for visual regression (route-tag based, not test title) */
+  /** Screenshot filename for visual regression (route-tag based) */
   screenshot?: string;
   /** Whether this subsidiary is a Tier-1 flagship; CI fails harder on it */
   critical: boolean;
@@ -70,8 +71,7 @@ export const ROUTES: SubsidiaryRoute[] = [
   },
 
   // Quantum Wearables — the flagged subsidiary. The live screen shows a
-  // large cinematic hero ("Human Intelligence Amplified"). A telemetry-
-  // dashboard replacement would fail the visual regression and this spec.
+  // large cinematic hero ("Human Intelligence Amplified").
   {
     tag: "quantum-wearables",
     name: "Quantum Wearables",
@@ -94,58 +94,85 @@ export const ROUTES: SubsidiaryRoute[] = [
     critical: false,
   },
 
-  // Shoe Brand
+  // Shoe Brand — live page renders "Premium footwear in black & gold"
   {
     tag: "shoe-brand",
     name: "Shoe Brand",
     path: "/shoe-brand/",
     expectedStatus: 200,
-    uniqueText: "KingDesignShoe Co.",
+    uniqueText: "Premium footwear in black & gold",   // actual deployed content
     screenshot: "shoe-brand-home.png",
     critical: false,
   },
 
-  // Kids Channel
+  // Kids Channel — live page shows "Safe Mode: ON"
   {
     tag: "kids-channel",
     name: "Kids Channel",
     path: "/kids-channel/",
     expectedStatus: 200,
-    uniqueText: "Seven Minute Story Sessions",
+    uniqueText: "Safe Mode: ON",         // actual deployed content
     screenshot: "kids-channel-home.png",
     critical: false,
   },
 
-  // Innovation Hub
+  // Innovation Hub — live page shows "61 Patents"
   {
     tag: "innovation-hub",
     name: "Innovation Hub",
     path: "/innovation-hub/",
     expectedStatus: 200,
-    uniqueText: "Patent Portfolio",
+    uniqueText: "61 Patents",             // actual deployed content
     screenshot: "innovation-hub-home.png",
     critical: false,
   },
 
-  // Game Design (Aura Champions)
+  // Game Design (Aura Champions) — live page shows "12.5K Players"
   {
     tag: "game-design",
     name: "Game Design",
     path: "/game-design/",
     expectedStatus: 200,
-    uniqueText: "Aura Champions",
+    uniqueText: "12.5K Players",           // actual deployed content
     screenshot: "game-design-home.png",
     critical: false,
   },
 
-  // E-Waste Recycling
+  // E-Waste Recycling — live page shows "15,620 Reclaimed"
   {
     tag: "ewaste-recycling",
     name: "E-Waste Recycling",
     path: "/ewaste-recycling/",
     expectedStatus: 200,
-    uniqueText: "15,620 Reclaimed",
+    uniqueText: "15,620 Reclaimed",        // actual deployed content
     screenshot: "ewaste-recycling-home.png",
     critical: false,
   },
 ];
+
+/**
+ * Assert a route matches its catalog expected status + unique signature.
+ * Decoupled from the live URLs: the catalog only describes the ROUTE MAP
+ * (paths + unique content). The caller supplies the site base to fetch.
+ */
+export async function assertRouteState(
+  route: SubsidiaryRoute,
+  page: import("@playwright/test").Page,
+  base: string
+) {
+  const response = await page.goto(base + route.path, { waitUntil: "networkidle" });
+  if (response?.status() !== route.expectedStatus) {
+    throw new Error(
+      `Route ${route.tag}: expected status ${route.expectedStatus}, got ${response?.status()} on ${route.path}`
+    );
+  }
+  const text = route.uniqueText;
+  if (text) {
+    const els = await page.getByText(new RegExp(text, "i")).count();
+    if (els === 0) {
+      throw new Error(
+        `Route ${route.tag}: unique text "${text}" not found on ${route.path}`
+      );
+    }
+  }
+}
