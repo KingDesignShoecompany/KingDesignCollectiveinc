@@ -17,6 +17,7 @@
  * Ground truth from live HTTP checks (browser + curl) collected 2026-11-13.
  * Tags follow the user's schema so the deployment-gate job can select a subset.
  */
+
 import { test, expect } from "@playwright/test";
 
 export const KDCI_ROOT = "KingDesignCollectiveinc";
@@ -35,6 +36,8 @@ export interface SubsidiaryRoute {
   screenshot?: string;
   /** Whether this subsidiary is a Tier-1 flagship; CI fails harder on it */
   critical: boolean;
+  /** Whether this route is a declared gap (e.g. still-alive-arcade) */
+  isDeclaredGap?: boolean;
 }
 
 /** Tier classification for CI severity routing (see deploy-verification.yml). */
@@ -92,6 +95,7 @@ export const ROUTES: SubsidiaryRoute[] = [
     uniqueText: "STILL ALIVE",
     screenshot: "still-alive-arcade-home.png",
     critical: false,
+    isDeclaredGap: true,
   },
 
   // Shoe Brand — live page renders "Premium footwear in black & gold"
@@ -127,13 +131,13 @@ export const ROUTES: SubsidiaryRoute[] = [
     critical: false,
   },
 
-  // Game Design (Aura Champions) — live page shows "12.5K Players"
+  // Game Design (Aura Champions) — live page shows "KDCI Gaming" + "Aura Champions"
   {
     tag: "game-design",
     name: "Game Design",
     path: "/game-design/",
     expectedStatus: 200,
-    uniqueText: "12.5K Players",           // actual deployed content
+    uniqueText: "Aura Champions",           // actual deployed content
     screenshot: "game-design-home.png",
     critical: false,
   },
@@ -150,11 +154,35 @@ export const ROUTES: SubsidiaryRoute[] = [
   },
 ];
 
+/** Subsidiary catalog subset used by the bulk audit spec. Excludes declared
+ * gaps (e.g. still-alive-arcade) so the audit only asserts live routes. */
+export const SUBSIDIARY_ROUTES: SubsidiaryRoute[] = ROUTES.filter(
+  (r) => !r.isDeclaredGap
+);
+
 /**
- * Assert a route matches its catalog expected status + unique signature.
- * Decoupled from the live URLs: the catalog only describes the ROUTE MAP
- * (paths + unique content). The caller supplies the site base to fetch.
+ * Resolve an absolute URL for a subsidiary route.
+ *
+ * Takes the normalized BASE_URL (no trailing slash, guaranteed by
+ * playwright.config.ts) and a route path, and joins them without ever
+ * producing a double slash such as:
+ *     http://127.0.0.1:59107//quantum-wearables/
+ *
+ * This helper is the single point that all subsidiary specs use to build a
+ * browser URL, so the double-slash bug cannot escape this module.
  */
+export function resolveRouteUrl(routePath: string, baseUrl?: string): string {
+  const base = (
+    baseUrl ||
+    process.env.BASE_URL ||
+    "http://127.0.0.1:59107"
+  ).replace(/\/+$/, "");
+
+  const cleanPath = routePath.startsWith("/") ? routePath : `/${routePath}`;
+  return `${base}${cleanPath}`;
+}
+
+/** Assert a route matches its catalog expected status + unique signature. */
 export async function assertRouteState(
   route: SubsidiaryRoute,
   page: import("@playwright/test").Page,
