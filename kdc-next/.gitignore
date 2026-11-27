@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+test-results/
+out-serve/
 .env.local
 .env*.local
 public/videos/*.mp4

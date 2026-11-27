@@ -158,19 +158,18 @@ export const KDCI_VENTURE_METADATA: Record<string, VentureMetadata> = {
   "still-alive-arcade": {
     id: "still-alive-arcade",
     title: "Still Alive Arcade",
-    category: "incubation",
-    sectorTag: "ARCADE_INCUBATOR",
+    category: "gaming",
+    sectorTag: "STILL_ALIVE_ARCADE",
     route: "/still-alive-arcade/",
-    health: 0,
+    health: 96,
     projects: 1,
     agents: 0,
-    revenueStreamCount: 0,
-    leadAgent: "agent-arcade-standby",
-    primaryMetricLabel: "DEPLOYMENT STATE",
-    primaryMetricValue: "404 STANDBY",
+    revenueStreamCount: 4,
+    leadAgent: "agent-arcade-platform",
+    primaryMetricLabel: "DIRECTORY STATUS",
+    primaryMetricValue: "LIVE v1.0",
     summary:
-      "Declared incubation gap reserved for retro-futuristic browser arcade experiments.",
-    isDeclaredGap: true,
+      "Public gaming portal: curated indie, retro, browser, mobile, AR/XR, and kids arcade directory with community rankings, developer hub, and Achievement badges.",
   },
 };
 

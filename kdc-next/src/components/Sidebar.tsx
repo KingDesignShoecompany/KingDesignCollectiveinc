@@ -9,6 +9,7 @@ const PAGES = [
   { href: '/travel-index', label: 'Vagary Index', ico: '🌍' },
   { href: '/shoe-brand', label: 'KingDesignShoeCompany', ico: '👟' },
   { href: '/gaming', label: 'KDCI Gaming', ico: '🎮' },
+  { href: '/gaming/still-alive-arcade', label: 'Still Alive Arcade', ico: '🎰' },
   { href: '/kids-channel', label: 'Seven Minute Story Sessions', ico: '📚' },
   { href: '/innovation-hub', label: 'King Design Collective Briheight Box', ico: '💡' },
   { href: '/ewaste-recycling', label: 'KingDesign E-Collective', ico: '♻️' },
