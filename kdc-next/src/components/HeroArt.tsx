@@ -133,14 +133,28 @@ const IMG_NAME: Record<string, string> = {
   bulb: 'innovation', recycle: 'ewaste', atom: 'quantum', crown: 'dashboard',
 };
 
+// In the web build the images live under the Pages basePath; in the native
+// build (out-app) they sit at the origin root. The build mode is decided in
+// next.config.js (KDC_APP_BUILD) and inlined here.
+const HERO_BASE =
+  (typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_HERO_BASE) || '';
+
+function heroSrc(name: string): string {
+  return `${HERO_BASE}/heroes/${name}.png`;
+}
+
 export default function HeroArt({ kind }: { kind: keyof typeof ART | string }) {
   // Use the real AI-generated hero image if one exists for this kind.
   if (IMG_KINDS.has(kind)) {
     return (
       <img
-        src={`/KingDesignCollectiveinc/heroes/${IMG_NAME[kind]}.png`}
+        src={heroSrc(IMG_NAME[kind])}
         alt={`${kind} hero`}
         style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+        onError={function (e) {
+          // Missing file (fresh checkout without public/heroes) -> SVG fallback.
+          e.currentTarget.style.display = 'none';
+        }}
       />
     );
   }
