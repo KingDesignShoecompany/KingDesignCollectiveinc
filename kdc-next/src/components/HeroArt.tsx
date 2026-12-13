@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 
 // Gold 3D-style hero art (inline SVG) matching the dashboard reference aesthetic:
