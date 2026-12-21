@@ -18,6 +18,9 @@
  */
 import { useCallback, useEffect, useRef } from "react";
 
+/** Spec: 480ms long-press opens RadialMenu without jitter-cancel. */
+export const LONG_PRESS_MS = 480;
+
 export interface GestureHandlers<TNode extends { id: string }> {
   onPan: (dx: number, dy: number) => void;
   onZoomAt: (scaleFactor: number, focalX: number, focalY: number) => void;
@@ -92,7 +95,7 @@ export function useGestures<TNode extends { id: string }>(
           setKind("hold-grab");
           const p = pointersRef.current.get(id);
           if (p) handlers.onLongPress(p.x, p.y);
-        }, 500);
+        }, LONG_PRESS_MS);
       }
     },
     [ref, handlers]
