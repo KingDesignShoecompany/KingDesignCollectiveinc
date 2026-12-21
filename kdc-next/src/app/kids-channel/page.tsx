@@ -9,6 +9,7 @@ import PageKpis from '../../components/PageKpis';
 import SectionHeader from '../../components/SectionHeader';
 import { STORIES } from '../../data/stories';
 import { KID_BADGES } from '../../data/pages';
+import { publicUrl } from '../../lib/routeGuard';
 
 const totalViews = STORIES.reduce((n, s) => n + parseFloat(s.views), 0).toFixed(1);
 
@@ -27,7 +28,7 @@ function FeaturedVideo() {
   const s = STORIES[0];
   if (!s.video) return null;
   return (
-    <a className="featured-video-wrap" href={`/KingDesignCollectiveinc/story-play/?sid=${s.id}`} style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: 18 }}>
+    <a className="featured-video-wrap" href={publicUrl(`/story-play/?sid=${s.id}`)} style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: 18 }}>
       <video src={s.video} preload="metadata" muted playsInline style={{ width: '100%', borderRadius: 16, border: '1px solid rgba(212,175,55,0.18)' }} />
       <div className="featured-video-overlay">
         <div className="featured-play">▶</div>
@@ -76,7 +77,7 @@ export default function KidsChannelPage() {
         ) : (
           <div className="card-grid">
             {filtered.map((s) => (
-              <a key={s.id} href={`/KingDesignCollectiveinc/story-play/?sid=${s.id}`} style={cardStyle}>
+              <a key={s.id} href={publicUrl(`/story-play/?sid=${s.id}`)} style={cardStyle}>
                 <GlassCard
                   corner="KDCI"
                   hero={
@@ -112,7 +113,7 @@ export default function KidsChannelPage() {
                 <div className="sp-meta">
                   {featured.theme} · {featured.duration} · {featured.views} views
                 </div>
-                <a className="btn-gold" href={`/KingDesignCollectiveinc/story-play/?sid=${featured.id}`}>
+                <a className="btn-gold" href={publicUrl(`/story-play/?sid=${featured.id}`)}>
                   Read Now
                 </a>
               </div>
@@ -140,7 +141,7 @@ export default function KidsChannelPage() {
           <h4 className="panel-title">Popular Stories</h4>
           <div className="card-grid">
             {popular.map((s) => (
-              <a key={s.id} href={`/KingDesignCollectiveinc/story-play/?sid=${s.id}`} style={cardStyle}>
+              <a key={s.id} href={publicUrl(`/story-play/?sid=${s.id}`)} style={cardStyle}>
                 <div className="glass-card" style={{ padding: 14 }}>
                   <div style={{ fontSize: '1.6rem' }}>{s.emoji}</div>
                   <div className="sp-title" style={{ marginTop: 6 }}>{s.title}</div>

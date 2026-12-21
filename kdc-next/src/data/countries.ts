@@ -4,6 +4,7 @@
 
 import { api, type Country, type Mode, type VisitState } from '../lib/vagary';
 import { normalizeRegion } from './travel';
+import { publicUrl } from '../lib/routeGuard';
 export type { Country, Mode, VisitState };
 
 type Snapshot = {
@@ -14,7 +15,7 @@ type Snapshot = {
 
 // The committed snapshot is the always-works floor (basePath-prefixed).
 async function snapshot(): Promise<Snapshot> {
-  const res = await fetch('/KingDesignCollectiveinc/data/countries.json');
+  const res = await fetch(publicUrl('/data/countries.json'));
   const data = (await res.json()) as Snapshot;
   data.items = (data.items || []).filter((c) => c && c.code && c.name);
   return data;

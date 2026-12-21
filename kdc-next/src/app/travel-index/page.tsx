@@ -13,6 +13,7 @@ import { ALL_COUNTRIES } from '../../data/travel';
 import { TRAVEL_TIPS, TRAVEL_IMPACT } from '../../data/pages';
 import { loadCountries, type Country } from '../../data/countries';
 import type { Mode } from '../../lib/vagary';
+import { publicUrl } from '../../lib/routeGuard';
 
 const KPIS: Kpi[] = [
   { icon: '🌍', value: '255', label: 'Countries', delta: '+211 plotted' },
@@ -65,7 +66,7 @@ function TravelContent() {
               <a
                 key={c.name}
                 className="country-card"
-                href={`/KingDesignCollectiveinc/country-detail/?country=${encodeURIComponent(c.name)}`}
+                href={publicUrl(`/country-detail/?country=${encodeURIComponent(c.name)}`)}
               >
                 <span className="cflag">🌐</span>
                 <div className="cname">{c.name}</div>

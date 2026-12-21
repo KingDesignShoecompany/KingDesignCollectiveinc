@@ -4,9 +4,9 @@
 # basePath build, so the WebView had no JS chunks and nothing was interactive.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-APP="$ROOT/kdc-next/kdc-next"
-WEBDIR="$ROOT/kdc-next/kdc-next/android/app/src/main/assets/public"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="$ROOT"
+WEBDIR="$APP/android/app/src/main/assets/public"
 APP_OUT="$APP/out-app"
 
 cd "$APP"
@@ -16,6 +16,18 @@ rm -rf "$APP_OUT"
 
 echo "==> 2/4 next build (root-relative, no basePath)"
 KDC_APP_BUILD=1 npx next build >/dev/null
+
+# NOTE: next build writes the export directly into distDir (here .next-app);
+# it does NOT create a nested /out directory, and it ignores `outDir` when
+# distDir is set. Promote .next-app -> out-app so Capacitor sync paths stay
+# stable and the gitignored build output is not confused with the source tree.
+if [ -f "$APP/.next-app/index.html" ]; then
+  rm -rf "$APP_OUT"
+  mv "$APP/.next-app" "$APP_OUT"
+else
+  echo "ERROR: expected $APP/.next-app/index.html after build" >&2
+  exit 1
+fi
 
 echo "==> 3/4 strip basePath + rewrite hero/preload URLs (build-time, not manual)"
 node "$ROOT/kdc-next/scripts/strip-basepath.mjs" "$APP_OUT"

@@ -6,6 +6,7 @@ import PageKpis from '../../components/PageKpis';
 import ProgressRing from '../../components/ProgressRing';
 import { MATERIALS, BATCHES } from '../../data/ewaste';
 import { EWASTE_STEPS } from '../../data/pages';
+import { publicUrl } from '../../lib/routeGuard';
 
 const cardStyle = { textDecoration: 'none', color: 'inherit' };
 
@@ -33,7 +34,7 @@ export default function EWasteRecyclingPage() {
                 </div>
               ))}
             </div>
-            <a className="btn-gold" href="/KingDesignCollectiveinc/logistics/" style={{ marginTop: 12 }}>Start Recycling</a>
+            <a className="btn-gold" href={publicUrl('/logistics/')} style={{ marginTop: 12 }}>Start Recycling</a>
           </div>
 
           <div className="glass-card" style={{ padding: 18 }}>

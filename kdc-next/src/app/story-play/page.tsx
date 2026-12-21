@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { STORIES } from '../../data/stories';
+import { publicUrl } from '../../lib/routeGuard';
 
 const TOTAL = 420; // 7:00 in seconds
 
@@ -183,7 +184,7 @@ function StoryPlayer() {
       </div>
 
       <div style={{ textAlign: 'center', marginTop: 20 }}>
-        <Link href="/KingDesignCollectiveinc/kids-channel/" className="btn-outline">← Back to Library</Link>
+        <Link href={publicUrl('/kids-channel/')} className="btn-outline">← Back to Library</Link>
       </div>
     </div>
   );

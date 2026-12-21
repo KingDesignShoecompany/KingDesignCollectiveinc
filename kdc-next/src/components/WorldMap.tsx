@@ -6,6 +6,7 @@ import type { Country, Mode, VisitState } from '../lib/vagary';
 import { loadVisited, saveVisitedLocal } from '../data/countries';
 import { ringPoints, continentLabelPoints, type LandFeature } from '../lib/geo';
 import './WorldMap.css';
+import { publicUrl } from '../lib/routeGuard';
 
 // Brand palette
 const GOLD = '#d4af37';
@@ -33,7 +34,7 @@ export default function WorldMap({
   useEffect(() => {
     let cancelled = false;
     // Match the snapshot loader's basePath pattern (see src/data/countries.ts).
-    fetch('/KingDesignCollectiveinc/data/world-land.geojson')
+    fetch(publicUrl('/data/world-land.geojson'))
       .then((r) => r.json())
       .then((g: any) => {
         if (cancelled) return;

@@ -7,8 +7,11 @@
 // Every occurrence of "/KingDesignCollectiveinc/" -> "/" is rewritten in .html
 // and .js. This must run after the build and BEFORE capacitor sync, because
 // Capacitor copies the directory verbatim into android/app/src/main/assets/public.
-const fs = require('fs');
-const path = require('path');
+//
+// NOTE: this file is ESM (.mjs) and must use node: builtins — it used to call
+// require(), which throws "require is not defined in ES module scope".
+import fs from 'node:fs';
+import path from 'node:path';
 
 const root = process.argv[2];
 if (!root) {
@@ -16,6 +19,7 @@ if (!root) {
   process.exit(1);
 }
 
+// Prefixed with "./" intentionally: the file is ESM and must not use require().
 const BASE = '/KingDesignCollectiveinc/';
 let files = 0;
 let replaced = 0;

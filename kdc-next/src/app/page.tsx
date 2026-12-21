@@ -2,14 +2,15 @@
 
 // Interactive dashboard — welcome header + search + KPI row + searchable module
 // grid + analytics row (map / activity / insights) + feature footer.
-// NOTE: basePath is NOT auto-applied to href strings in static export here, so
-// the full prefix is required (matches sibling pages). Using raw <a> to avoid
-// Link's basePath auto-prefix doubling the path.
+// NOTE: internal hrefs are emitted through publicUrl() in src/lib/routeGuard.ts,
+// which prefixes the basePath in web build and nothing in native build. This
+// comment block replaces the old "hardcode the full prefix" instruction.
 
 import { Suspense, useEffect, useState } from 'react';
 import GlassCard from '../components/GlassCard';
 import HeroArt from '../components/HeroArt';
 import WorldMap from '../components/WorldMap';
+import { publicUrl } from '../lib/routeGuard';
 import { KPIS, MODULES, ACTIVITY, INSIGHTS, searchModules } from '../data/dashboard';
 import { loadCountries } from '../data/countries';
 import type { Country, Mode } from '../lib/vagary';
@@ -79,7 +80,7 @@ function DashboardContent() {
           <div className="dash-actions">
             <button className="dash-icon-btn" type="button" aria-label="Notifications">🔔</button>
             <button className="dash-icon-btn" type="button" aria-label="Settings">⚙️</button>
-            <a className="dash-ai-btn" href="/KingDesignCollectiveinc/tech-stack/">+ AI Assistant</a>
+            <a className="dash-ai-btn" href={publicUrl("/tech-stack/")}>+ AI Assistant</a>
           </div>
         </div>
       </div>
@@ -149,7 +150,7 @@ function DashboardContent() {
               <span className="lg-bar" />
               <span>High</span>
             </div>
-            <a className="dash-ghost-btn" href="/KingDesignCollectiveinc/travel-index/?map=1">View Map</a>
+            <a className="dash-ghost-btn" href={publicUrl("/travel-index/?map=1")}>View Map</a>
           </GlassCard>
 
           <GlassCard title="Recent Activity">
@@ -163,7 +164,7 @@ function DashboardContent() {
                 <span className="act-time">{a.time}</span>
               </div>
             ))}
-            <a className="dash-ghost-btn" href="/KingDesignCollectiveinc/reports/">View All</a>
+            <a className="dash-ghost-btn" href={publicUrl("/reports/")}>View All</a>
           </GlassCard>
 
           <GlassCard title="AI Insights">
@@ -177,7 +178,7 @@ function DashboardContent() {
                 <span className={`tag-pill ${i.tag.toLowerCase()}`}>{i.tag}</span>
               </div>
             ))}
-            <a className="dash-ghost-btn" href="/KingDesignCollectiveinc/tech-stack/">View All Insights</a>
+            <a className="dash-ghost-btn" href={publicUrl("/tech-stack/")}>View All Insights</a>
           </GlassCard>
         </div>
 

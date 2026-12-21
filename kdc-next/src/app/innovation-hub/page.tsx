@@ -6,6 +6,7 @@ import PageKpis from '../../components/PageKpis';
 import ImpactBar from '../../components/ImpactBar';
 import { TOTAL_PATENTS } from '../../data/innovation';
 import { INNOVATION_PIPELINE, INNOVATION_ACTIVITY } from '../../data/pages';
+import { publicUrl } from '../../lib/routeGuard';
 
 export default function InnovationHubPage() {
   const topCount = INNOVATION_PIPELINE[0].count;
@@ -32,7 +33,7 @@ export default function InnovationHubPage() {
                 <div className="sp-meta">Prototype stage · 2 patents pending</div>
               </div>
             </div>
-            <a className="btn-gold" href="/KingDesignCollectiveinc/whitepapers/">View Project</a>
+            <a className="btn-gold" href={publicUrl('/whitepapers/')}>View Project</a>
           </div>
 
           <div className="glass-card" style={{ padding: 18 }}>

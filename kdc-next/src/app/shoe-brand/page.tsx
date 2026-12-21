@@ -11,6 +11,7 @@ import ProgressRing from '../../components/ProgressRing';
 import { PRODUCTS } from '../../data/shoes';
 import { SHOE_IMPACT } from '../../data/pages';
 import { useCart } from '../../hooks/useCart';
+import { publicUrl } from '../../lib/routeGuard';
 
 const totalStock = PRODUCTS.reduce((n, p) => n + p.stock, 0);
 
@@ -59,7 +60,7 @@ export default function ShoeBrandPage() {
         ) : (
           <div className="card-grid">
             {filtered.map((p) => (
-              <a key={p.id} href={`/KingDesignCollectiveinc/product-detail/?sku=${p.id}`} style={cardStyle}>
+              <a key={p.id} href={publicUrl(`/product-detail/?sku=${p.id}`)} style={cardStyle}>
                 <GlassCard
                   corner={p.id}
                   hero="👟"

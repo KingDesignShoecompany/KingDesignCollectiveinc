@@ -18,21 +18,32 @@ const appMode = process.env.KDC_APP_BUILD === '1';
 // post-build rewrite (which is what went wrong with the shipped APK).
 const heroBase = appMode ? '' : '/KingDesignCollectiveinc';
 
+// Build-mode dependent base for internal hrefs: the dashboard emits hrefs via
+// publicUrl() in src/lib/routeGuard.ts, which prefixes nothing in native mode
+// and the Pages basePath in web mode. Previously page.tsx hardcoded the prefix,
+// which 404'd inside the Capacitor WebView (basePath '').
+const basePath = appMode ? '' : '/KingDesignCollectiveinc';
+
 module.exports = appMode
   ? {
       ...nextConfig,
       basePath: '',
       assetPrefix: '',
       distDir: '.next-app',
-      outDir: 'out-app',
+      // Next's default export destination is <distDir>/out. `outDir` is NOT
+      // honoured by next build when distDir is set, so we rename after the
+      // build via scripts/build-android.sh -> public/ + capacitor sync.
+      // Do not rely on out-app/ appearing here.
       generateBuildId: async () => 'kdc-app',
       env: {
         NEXT_PUBLIC_HERO_BASE: heroBase,
+        NEXT_PUBLIC_BASE_PATH: basePath,
       },
     }
   : {
       ...nextConfig,
       env: {
         NEXT_PUBLIC_HERO_BASE: heroBase,
+        NEXT_PUBLIC_BASE_PATH: basePath,
       },
     };

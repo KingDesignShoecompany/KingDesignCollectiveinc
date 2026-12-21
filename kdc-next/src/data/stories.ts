@@ -1,3 +1,4 @@
+import { publicUrl } from '../lib/routeGuard';
 // Kids Channel story database — ported from the static webapp (with full text for read-along).
 export type Story = {
   id: string;
@@ -16,7 +17,7 @@ export type Story = {
 
 export const STORIES: Story[] = [
   {
-    id: 'moonbear', title: "The Moonbear's Lullaby", theme: 'Animals', duration: '7:00', voice: 'Luna (Child)', ambient: 'Rain', views: '12.4K', age: '4-6', audio: null, video: '/KingDesignCollectiveinc/videos/smss01.mp4', emoji: '🌙',
+    id: 'moonbear', title: "The Moonbear's Lullaby", theme: 'Animals', duration: '7:00', voice: 'Luna (Child)', ambient: 'Rain', views: '12.4K', age: '4-6', audio: null, video: publicUrl('/videos/smss01.mp4'), emoji: '🌙',
     text: [
       "Once upon a time, in a quiet forest, there lived a little bear named Bumble. Bumble had the softest golden fur and the kindest eyes.",
       "Every evening, as the sun painted the sky orange and pink, Bumble would hum a gentle lullaby that made all the forest animals feel safe and cozy.",
