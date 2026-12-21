@@ -85,17 +85,17 @@ export const ROUTES: SubsidiaryRoute[] = [
     critical: true,
   },
 
-  // Still-alive-arcade — intentionally absent. Declared as a gap so the
-  // deploy gate can recognise a "missing" route instead of a broken one.
+  // Still-alive-arcade — live module. Built by the Next app
+  // (src/app/still-alive-arcade/page.tsx) and asserted at 200 by the canonical
+  // route spec. Not a declared gap.
   {
     tag: "still-alive-arcade",
     name: "Still Alive Arcade",
     path: "/still-alive-arcade/",
-    expectedStatus: 404,
+    expectedStatus: 200,
     uniqueText: "STILL ALIVE",
     screenshot: "still-alive-arcade-home.png",
     critical: false,
-    isDeclaredGap: true,
   },
 
   // Shoe Brand — live page renders "Premium footwear in black & gold"
@@ -154,8 +154,8 @@ export const ROUTES: SubsidiaryRoute[] = [
   },
 ];
 
-/** Subsidiary catalog subset used by the bulk audit spec. Excludes declared
- * gaps (e.g. still-alive-arcade) so the audit only asserts live routes. */
+/** Subsidiary catalog subset used by the bulk audit spec — live routes only.
+ * Still-alive-arcade is live (200), so it is included. */
 export const SUBSIDIARY_ROUTES: SubsidiaryRoute[] = ROUTES.filter(
   (r) => !r.isDeclaredGap
 );

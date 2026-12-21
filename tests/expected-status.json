@@ -5,7 +5,7 @@
     "kdci-root": { "status": 200, "note": "green" },
     "travel-index": { "status": 200, "note": "green — Vagary Index" },
     "quantum-wearables": { "status": 200, "note": "green" },
-    "still-alive-arcade": { "status": 404, "note": "gap — intentionally absent" },
+    "still-alive-arcade": { "status": 200, "note": "green — live module" },
     "shoe-brand": { "status": 200, "note": "green" },
     "kids-channel": { "status": 200, "note": "green" },
     "innovation-hub": { "status": 200, "note": "green" },
