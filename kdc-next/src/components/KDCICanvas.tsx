@@ -10,7 +10,12 @@ import { getVentureMetadata } from '../data/nodeMetadata';
 import { NodeTelemetryHUD } from './NodeTelemetryHUD';
 import { WorkspaceDrawer, WorkspaceTabId } from './WorkspaceDrawer';
 import { MobileRadarView } from './MobileRadarView';
-import { initNativeShell, triggerTactilePulse } from '../lib/nativeBridge';
+import {
+  initNativeShell,
+  triggerTactilePulse,
+  hydrateNativeStorage,
+  flushNativeStorage,
+} from '../lib/nativeBridge';
 import { recordWorkspaceOpen, recordWorkspaceTabVisit, recordWorkspaceLaunch, recordSpatialTransition } from '../lib/commandAnalytics';
 import '../styles/canvas.css';
 
@@ -202,6 +207,7 @@ export default function KDCICanvas({
     onNodeGrabStart: (id) => {
       setSelectedId(id);
       grabNode(id);
+      triggerTactilePulse("light");
     },
     onNodeDrag: dragNode,
     onNodeGrabEnd: (nodeId) => {
@@ -239,6 +245,24 @@ export default function KDCICanvas({
   // Initialize native shell (status bar + haptics) on first mount.
   useEffect(() => {
     initNativeShell();
+    // Restore @capacitor/preferences into localStorage so the canvas state
+    // survives background / force-close and relaunches cleanly.
+    void hydrateNativeStorage();
+
+    const flush = () => {
+      void flushNativeStorage();
+    };
+    // Flush when the app is backgrounded or the page is hidden (Razr swipe-away,
+    // Recents, battery saver).
+    document.addEventListener('visibilitychange', flush);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+
+    return () => {
+      document.removeEventListener('visibilitychange', flush);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+    };
   }, []);
 
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -277,6 +301,7 @@ export default function KDCICanvas({
       }
       if (action === 'workspace' && targetNode && !targetNode.isDeclaredGap) {
         animateTo(targetNode.x, targetNode.y, 2.5);
+        triggerTactilePulse("heavy");
         setTimeout(() => onNavigate(targetNode.route), 420);
         setRadialState((prev) => ({ ...prev, visible: false }));
         return;
@@ -479,6 +504,7 @@ export default function KDCICanvas({
                     setSelectedId(node.id);
                     animateTo(node.x, node.y, 2.5);
                     recordSpatialTransition(prevId, node.id, 'canvas');
+                    triggerTactilePulse("heavy");
                     setTimeout(() => onNavigate(kcni.route), 420);
                   }}
                 >
