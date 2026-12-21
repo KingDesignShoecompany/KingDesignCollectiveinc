@@ -5,16 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCart } from '../hooks/useCart';
 import { CANONICAL_SUBSIDIARIES, getSubsidiaryRoute } from '../lib/subsidiaries';
 
-const TOOL_PAGES = [
-  { href: '/', label: 'Dashboard', ico: '◈' },
-  { href: '/travel-index', label: 'Vagary Index', ico: '🌍' },
-  { href: '/shoe-brand', label: 'KingDesignShoeCo', ico: '👟' },
-  { href: '/kids-channel', label: 'Seven Minute Story Sessions', ico: '📚' },
-  { href: '/quantum-wearables', label: 'KingDesignQollective', ico: '⚛️' },
-  { href: '/innovation-hub', label: 'BreightColletive', ico: '💡' },
-  { href: '/ewaste-recycling', label: 'KDCI reclamation and restoration', ico: '♻️' },
-  { href: '/still-alive-arcade', label: 'Still Alive Arcade', ico: '🎰' },
-];
+const TOOL_PAGES = [{ href: '/', label: 'Dashboard', ico: '◈' }];
 
 export default function Sidebar() {
   const pathname = usePathname() || '';
