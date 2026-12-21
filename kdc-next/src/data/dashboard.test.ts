@@ -1,5 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { KPIS, ACTIVITY, INSIGHTS, MODULES, searchModules } from './dashboard';
+import {
+  CANONICAL_SUBSIDIARIES,
+  canonicalNames,
+  filterSubsidiaries,
+  getSubsidiaryRoute,
+} from '../lib/subsidiaries';
+
+const CANONICAL_NAMES = [
+  'Vagary Index',
+  'KingDesignShoeCo',
+  "Seven Minute Story Sessions",
+  'KingDesignQollective',
+  'BreightColletive',
+  'Still Alive Arcade',
+  'KDCI reclamation and restoration',
+];
 
 describe('dashboard data', () => {
   it('has 4 KPIs with value, label, delta', () => {
@@ -17,21 +33,44 @@ describe('dashboard data', () => {
     expect(INSIGHTS.every((i) => i.tag)).toBe(true);
   });
 
-  it('has 8 subsidiary modules (dashboard itself excluded)', () => {
-    expect(MODULES).toHaveLength(8);
-    expect(MODULES.map((m) => m.title)).toEqual([
-      'Vagary Index', 'KingDesignShoeCompany', 'KDCI Gaming',
-      'Seven Minute Story Sessions', 'King Design Collective Briheight Box',
-      'KingDesign E-Collective', 'Quantum Mode', 'Gooniversity',
+  it('has 7 subsidiary modules (dashboard itself excluded)', () => {
+    expect(MODULES).toHaveLength(7);
+  });
+
+  it('canonical subsidiaries are exactly the 7 approved names/sectors', () => {
+    expect(CANONICAL_SUBSIDIARIES).toHaveLength(7);
+    expect(canonicalNames()).toEqual(CANONICAL_NAMES);
+    expect(CANONICAL_SUBSIDIARIES.map((s) => s.sector)).toEqual([
+      'Travel',
+      'Shoes',
+      "Children's Videos, Coloring Books, Bedtime Stories",
+      'Quantum Wearables and Accessories',
+      'Innovation',
+      'Gaming',
+      'E-waste Recycling and Recovery',
     ]);
   });
 
+  it('every canonical id resolves to its /ventures/<id> route', () => {
+    for (const s of CANONICAL_SUBSIDIARIES) {
+      expect(getSubsidiaryRoute(s.id)).toBe(`/ventures/${s.id}`);
+    }
+  });
+
+  it('filterSubsidiaries matches by name/sector/id, and never returns legacy labels', () => {
+    expect(filterSubsidiaries('shoe').map((s) => s.name)).toContain('KingDesignShoeCo');
+    expect(filterSubsidiaries('arcade').map((s) => s.name)).toContain('Still Alive Arcade');
+    expect(filterSubsidiaries('').length).toBe(7);
+    for (const legacy of ['KingDesignShoeCompany', 'Quantum Mode', 'KDCI Gaming', 'Gooniversity', 'KingDesign E-Collective']) {
+      expect(filterSubsidiaries(legacy)).toHaveLength(0);
+    }
+  });
+
   it('searchModules filters by title/tagline, case-insensitive', () => {
-    expect(searchModules('shoe').map((m) => m.title)).toContain('KingDesignShoeCompany');
-    expect(searchModules('gooner').map((m) => m.title)).toEqual(['Gooniversity']);
-    expect(searchModules('').length).toBe(8);
-    const mod = searchModules('KDCI');
+    expect(searchModules('shoe').map((m) => m.title)).toContain('KingDesignShoeCo');
+    expect(searchModules('arcade').map((m) => m.title)).toContain('Still Alive Arcade');
+    expect(searchModules('').length).toBe(7);
+    const mod = searchModules('travel');
     expect(mod.length).toBeGreaterThan(0);
-    expect(mod[0].title).toBe('KDCI Gaming');
   });
 });

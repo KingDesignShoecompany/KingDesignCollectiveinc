@@ -21,13 +21,12 @@ export const KPIS: Kpi[] = [
 
 export const MODULES: Module[] = [
   { href: '/travel-index/', kind: 'globe', title: 'Vagary Index', tagline: 'Explore the world.' },
-  { href: '/shoe-brand/', kind: 'shoe', title: 'KingDesignShoeCompany', tagline: 'Step into impact.' },
-  { href: '/gaming', kind: 'controller', title: 'KDCI Gaming', tagline: 'Compete & earn.' },
+  { href: '/shoe-brand/', kind: 'shoe', title: 'KingDesignShoeCo', tagline: 'Step into impact.' },
   { href: '/kids-channel/', kind: 'cards', title: 'Seven Minute Story Sessions', tagline: 'Bedtime videos', badge: 'Now Playing' },
-  { href: '/innovation-hub/', kind: 'bulb', title: 'King Design Collective Briheight Box', tagline: 'Build the future.' },
-  { href: '/ewaste-recycling/', kind: 'recycle', title: 'KingDesign E-Collective', tagline: 'Recycle. Recover. Reuse.' },
-  { href: '/quantum-wearables/', kind: 'atom', title: 'Quantum Mode', tagline: 'Signals, nodes, waveforms.' },
-  { href: '/gooniversity/', kind: 'graduation', title: 'Gooniversity', tagline: 'Learn with Gooner.' },
+  { href: '/quantum-wearables/', kind: 'atom', title: 'KingDesignQollective', tagline: 'Signals, nodes, waveforms.' },
+  { href: '/innovation-hub/', kind: 'bulb', title: 'BreightColletive', tagline: 'Build the future.' },
+  { href: '/still-alive-arcade/', kind: 'controller', title: 'Still Alive Arcade', tagline: 'Compete & earn.' },
+  { href: '/ewaste-recycling/', kind: 'recycle', title: 'KDCI reclamation and restoration', tagline: 'Recycle. Recover. Reuse.' },
 ];
 
 export const ACTIVITY: ActivityItem[] = [
@@ -45,6 +44,9 @@ export function searchModules(q: string): Module[] {
   const needle = q.trim().toLowerCase();
   if (!needle) return MODULES;
   return MODULES.filter(
-    (m) => m.title.toLowerCase().includes(needle) || m.tagline.toLowerCase().includes(needle)
+    (m) =>
+      m.title.toLowerCase().includes(needle) ||
+      m.tagline.toLowerCase().includes(needle) ||
+      m.href.toLowerCase().includes(needle)
   );
 }
