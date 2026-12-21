@@ -30,7 +30,7 @@ else
 fi
 
 echo "==> 3/4 strip basePath + rewrite hero/preload URLs (build-time, not manual)"
-node "$ROOT/kdc-next/scripts/strip-basepath.mjs" "$APP_OUT"
+MSYS_NO_PATHCONV=1 node "./scripts/strip-basepath.mjs" "./out-app"
 
 echo "==> 4/4 sync into Capacitor webDir"
 rm -rf "$WEBDIR"
