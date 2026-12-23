@@ -7,11 +7,12 @@
 // comment block replaces the old "hardcode the full prefix" instruction.
 
 import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import GlassCard from '../components/GlassCard';
 import HeroArt from '../components/HeroArt';
 import WorldMap from '../components/WorldMap';
 import { publicUrl } from '../lib/routeGuard';
-import { KPIS, MODULES, ACTIVITY, INSIGHTS, searchModules } from '../data/dashboard';
+import { KPIS, MODULES, ACTIVITY, INSIGHTS, searchModules, SPATIAL_MODE } from '../data/dashboard';
 import { loadCountries } from '../data/countries';
 import type { Country, Mode } from '../lib/vagary';
 import { fetchDashboard, type OSDashboardSummary } from '../lib/os-api';
@@ -80,7 +81,8 @@ function DashboardContent() {
           <div className="dash-actions">
             <button className="dash-icon-btn" type="button" aria-label="Notifications">🔔</button>
             <button className="dash-icon-btn" type="button" aria-label="Settings">⚙️</button>
-            <a className="dash-ai-btn" href={publicUrl("/tech-stack/")}>+ AI Assistant</a>
+            <Link className="dash-ghost-btn" href={publicUrl("/spatial/")}>🧭 Spatial Mode</Link>
+            <Link className="dash-ai-btn" href={publicUrl("/tech-stack/")}>+ AI Assistant</Link>
           </div>
         </div>
       </div>
@@ -124,14 +126,14 @@ function DashboardContent() {
 
         <div className="hero-grid">
           {results.map((m) => (
-            <a key={m.href} href={m.href} className="hero-panel" aria-label={`${m.title} — ${m.tagline}`}>
+            <Link key={m.href} href={m.href} className="hero-panel" aria-label={`${m.title} — ${m.tagline}`}>
               <div className="hero-art"><HeroArt kind={m.kind} /></div>
               <div className="hp-text">
                 {m.badge && <div className="module-badge">{m.badge}</div>}
                 <div className="hp-title">{m.title}</div>
                 <div className="hp-tag">{m.tagline}</div>
               </div>
-            </a>
+            </Link>
           ))}
           {results.length === 0 && query.trim() !== '' && (
             <div className="module-empty">No modules match &ldquo;{query}&rdquo;.</div>
@@ -150,7 +152,7 @@ function DashboardContent() {
               <span className="lg-bar" />
               <span>High</span>
             </div>
-            <a className="dash-ghost-btn" href={publicUrl("/travel-index/?map=1")}>View Map</a>
+            <Link className="dash-ghost-btn" href={publicUrl("/travel-index/?map=1")}>View Map</Link>
           </GlassCard>
 
           <GlassCard title="Recent Activity">
@@ -164,7 +166,7 @@ function DashboardContent() {
                 <span className="act-time">{a.time}</span>
               </div>
             ))}
-            <a className="dash-ghost-btn" href={publicUrl("/reports/")}>View All</a>
+            <Link className="dash-ghost-btn" href={publicUrl("/reports/")}>View All</Link>
           </GlassCard>
 
           <GlassCard title="AI Insights">
@@ -178,7 +180,7 @@ function DashboardContent() {
                 <span className={`tag-pill ${i.tag.toLowerCase()}`}>{i.tag}</span>
               </div>
             ))}
-            <a className="dash-ghost-btn" href={publicUrl("/tech-stack/")}>View All Insights</a>
+            <Link className="dash-ghost-btn" href={publicUrl("/tech-stack/")}>View All Insights</Link>
           </GlassCard>
         </div>
 

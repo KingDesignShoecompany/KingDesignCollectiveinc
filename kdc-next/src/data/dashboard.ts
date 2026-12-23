@@ -50,3 +50,10 @@ export function searchModules(q: string): Module[] {
       m.href.toLowerCase().includes(needle)
   );
 }
+
+/** Explicit entry point to Spatial Mode (canvas + radar + command bar). */
+export const SPATIAL_MODE = {
+  href: '/spatial/',
+  label: 'Spatial Mode',
+  description: 'Node graph, mobile radar, and command bar with haptic/gesture interactions.',
+} as const;
