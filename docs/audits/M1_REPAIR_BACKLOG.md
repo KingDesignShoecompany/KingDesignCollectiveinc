@@ -8,13 +8,13 @@ Baseline `rc1` @ `4a4a37e`. Branch `feature/kdci-m1-dashboard`. Ordered by sever
 - P2: minor visual inconsistencies, nonblocking refinements.
 
 ## P0
-- M1-001: `/gaming/still-alive-arcade` dead link. Fix: create the gaming sub-route (recommended) or repoint CTA to a real route.
+- M1-001: `/gaming/still-alive-arcade` dead link. **DONE** — created `/gaming/still-alive-arcade/page.tsx` (commit 5417932). Route builds and is in the manifest.
 
 ## P1
-- M1-002: Add `/gaming/` as first-class nav entry (sidebar + root MODULES + command registry).
-- M1-003: Add PTA Business Suite entry point → `/tma/` (dashboard MODULES + sidebar).
-- M1-004: Rework root homepage to KDCI corporate identity with subsidiary directory (reuse existing cards; don't rebuild).
-- M1-006: Add mobile navigation (toggle/drawer) with open/close; keep desktop sidebar.
+- M1-002: Add `/gaming/` as first-class nav entry (sidebar + root MODULES + command registry). **DONE** for sidebar + MODULES (commit 5417932). Command-palette nav entry not added (palette is canvas-scoped; out of M1 scope).
+- M1-003: Add PTA Business Suite entry point → `/tma/` (dashboard MODULES + sidebar). **DONE** (commit 5417932).
+- M1-004: Rework root homepage to KDCI corporate identity with subsidiary directory (reuse MODULES/cards; don't rebuild). **Open.**
+- M1-006: Add mobile navigation (toggle/drawer) with open/close; keep desktop sidebar unchanged. **Open.**
 
 ## P2
 - M1-005: Reconcile `/ventures/<id>` generic content with experiential flat routes (decide model; minimum = redirect or render real experience).

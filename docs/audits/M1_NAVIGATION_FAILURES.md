@@ -10,8 +10,8 @@ Format per checklist: Issue ID / Division / Component / Route / Expected / Actua
 - Actual: Route does not exist. `next build` app-path manifest contains `/gaming/aura-champions` but NOT `/gaming/still-alive-arcade`. CTA → 404.
 - Severity: P0 (blocks a gaming destination)
 - Evidence: `.next/app-path-routes-manifest.json` has no `/gaming/still-alive-arcade`; `/gaming/still-alive-arcade` == False.
-- Resolution: Point the Still Alive Arcade CTA at a real route. Options: (a) create `/gaming/still-alive-arcade` page, or (b) repoint to `/still-alive-arcade/` or `/ventures/still-alive-arcade`. Recommend creating the gaming sub-route so `/gaming` is self-contained (Aura + Arcade both under gaming).
-- Status: Open
+- Resolution: Created `/gaming/still-alive-arcade/page.tsx` (division landing that links into the full `/still-alive-arcade/` catalog). Route now present in build manifest and build succeeds.
+- Status: Fixed (commit 5417932 on feature/kdci-m1-dashboard)
 
 ## M1-002 — No KDCI Gaming entry in primary navigation
 - Division: KDCI Gaming
@@ -32,8 +32,19 @@ Format per checklist: Issue ID / Division / Component / Route / Expected / Actua
 - Actual: `/tma/` page + API exist, but no link from dashboard MODULES or sidebar.
 - Severity: P1
 - Evidence: grep "tma|pta" in page.tsx/Sidebar/dashboard → none.
-- Resolution: Add a PTA/TMA entry point (label "PTA Business Suite") to dashboard MODULES and sidebar, routing to `/tma/`.
-- Status: Open
+- Resolution: Added `/gaming/` (KDCI Gaming) and `/tma/` (PTA Business Suite) to root dashboard MODULES (clickable cards) and sidebar TOOL_PAGES, with normalized active-state matching. Test updated to 9 modules + explicit entry assertions.
+- Status: Fixed (commit 5417932 on feature/kdci-m1-dashboard)
+
+## M1-003 — No PTA Business Suite entry point
+- Division: PTA Business Suite
+- Component: `src/app/tma/page.tsx`, `src/components/tma/*`
+- Route: `/tma/`
+- Expected: PTA/healthcare product entry from corporate dashboard
+- Actual: `/tma/` page + API exist, but no link from dashboard MODULES or sidebar.
+- Severity: P1
+- Evidence: grep "tma|pta" in page.tsx/Sidebar/dashboard → none.
+- Resolution: Added `/tma/` (PTA Business Suite) to dashboard MODULES and sidebar TOOL_PAGES.
+- Status: Fixed (commit 5417932 on feature/kdci-m1-dashboard)
 
 ## M1-004 — Root homepage is travel-flavored, not corporate
 - Division: Corporate
