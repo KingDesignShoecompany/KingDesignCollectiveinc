@@ -1,6 +1,12 @@
 import '../styles/globals.css';
 import AppShell from '../components/AppShell';
 
+declare global {
+  interface Window {
+    __KDCI_TRACE_DEFAULT__?: boolean;
+  }
+}
+
 export const metadata = {
   title: 'KingDesign OS',
   description: 'KingDesign Collective — executive OS dashboard in Telegram',
@@ -20,6 +26,10 @@ export const metadata = {
 // hydration so the first interactions are already traced.
 if (typeof window !== "undefined") {
   try {
+    // Diagnostic build flag: opt-in trace for the diagnostic APK only.
+    if ((process.env.NEXT_PUBLIC_KDCI_TRACE_DEFAULT as string | undefined) === "true") {
+      window.__KDCI_TRACE_DEFAULT__ = true;
+    }
     const q = new URLSearchParams(window.location.search).get("trace");
     if (q === "1" || q === "true") {
       window.localStorage.setItem("kdci-trace", "1");

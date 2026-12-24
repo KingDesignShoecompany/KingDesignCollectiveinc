@@ -1,28 +1,47 @@
 /**
  * Runtime-toggleable trace for emulator/hardware diagnostics.
  *
- * Unlike a NODE_ENV guard, this survives the production build (which strips
- * dead branches) and can be enabled per-install without recompiling:
+ * OPT-IN by default. Nothing is logged unless one of these is true:
+ *   - URL param ?trace=1 (or ?trace=true)
+ *   - localStorage "kdci-trace" === "1"
+ *   - build-time default NEXT_PUBLIC_KDCI_TRACE_DEFAULT=true (diagnostic APK only)
  *
- *   localStorage.setItem("kdci-trace", "1")   // or open /spatial/?trace=1
+ * "0" in localStorage forces OFF. In release builds the build flag is not
+ * defined, so the only ways on are the URL param / explicit opt-in.
  *
- * Emits console.debug lines prefixed with the given tag so logcat can filter
- * on them. No-op when disabled, so it costs nothing in normal use.
+ * Emits console.debug lines prefixed with the tag as a single JSON string so
+ * logcat shows fields instead of [object Object].
  */
 const ENABLED_KEY = "kdci-trace";
 const PARAM_KEY = "trace";
 
+/** Build-time default injected via NEXT_PUBLIC_KDCI_TRACE_DEFAULT (diagnostic APK only). */
+function traceDefaultOn(): boolean {
+  try {
+    return (
+      (typeof process !== "undefined" &&
+        process.env?.NEXT_PUBLIC_KDCI_TRACE_DEFAULT === "true") ||
+      (typeof window !== "undefined" &&
+        (window as unknown as { __KDCI_TRACE_DEFAULT__?: boolean })
+          .__KDCI_TRACE_DEFAULT__ === true)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function enabled(): boolean {
   if (typeof window === "undefined") return false;
+  let stored: string | null = null;
   try {
-    const stored = window.localStorage.getItem(ENABLED_KEY);
-    // Explicit "0" disables; "1" or absence defaults ON so debug launches
-    // are traceable without needing a URL param.
-    if (stored === "0") return false;
-    if (stored === "1") return true;
+    stored = window.localStorage.getItem(ENABLED_KEY);
   } catch {
     // ignore storage errors
   }
+  // Explicit "0" always wins (no tracing at all).
+  if (stored === "0") return false;
+  // Explicit "1" always wins.
+  if (stored === "1") return true;
   try {
     const q = new URLSearchParams(window.location.search).get(PARAM_KEY);
     if (q === "1" || q === "true") return true;
@@ -30,8 +49,8 @@ function enabled(): boolean {
   } catch {
     // ignore
   }
-  // Default ON: this is the debug build used for gesture/Preferences traces.
-  return true;
+  // Default OFF. Diagnostic builds turn this on at compile time.
+  return traceDefaultOn();
 }
 
 export function trace(tag: string, data?: unknown): void {
@@ -43,8 +62,7 @@ export function trace(tag: string, data?: unknown): void {
 
 export function setTraceEnabled(on: boolean): void {
   try {
-    // Store explicit state so the default-ON heuristic stays predictable:
-    // "0" = off, "1" = on, absent = on (debug default).
+    // Store explicit state: "0" = off, "1" = on. Both override the default.
     window.localStorage.setItem(ENABLED_KEY, on ? "1" : "0");
   } catch {
     // ignore

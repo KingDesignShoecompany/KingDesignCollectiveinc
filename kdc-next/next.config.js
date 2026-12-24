@@ -38,6 +38,9 @@ module.exports = appMode
       env: {
         NEXT_PUBLIC_HERO_BASE: heroBase,
         NEXT_PUBLIC_BASE_PATH: basePath,
+        // Opt-in tracing for the diagnostic APK only. Absent/0 in release.
+        NEXT_PUBLIC_KDCI_TRACE_DEFAULT:
+          process.env.KDCI_DIAG_TRACE === '1' ? 'true' : 'false',
       },
     }
   : {
@@ -45,5 +48,6 @@ module.exports = appMode
       env: {
         NEXT_PUBLIC_HERO_BASE: heroBase,
         NEXT_PUBLIC_BASE_PATH: basePath,
+        NEXT_PUBLIC_KDCI_TRACE_DEFAULT: 'false',
       },
     };

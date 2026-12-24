@@ -1104,3 +1104,260 @@
   border-color: rgba(239, 68, 68, 0.75);
   box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
 }
+
+/* ==========================================================================
+   Desktop canvas node layer + HUD chrome.
+   These classes were never styled in this sheet (verified across history).
+   Rendered by KDCICanvas: .kdci-canvas wrapper, .world-layer, .holo-node,
+   .node-core, .orbit-ring, .node-sector/.node-title/.node-meta,
+   .connection-layer (svg), .gold-stream-line (svg lines), .grid-layer,
+   .desktop-hud-bar, .hud-brand, .hud-cmd-btn.
+   Palette: charcoal #050507 / gold #d4af37 / warm white #f5f2eb.
+   ========================================================================== */
+
+/* Layout shells — the canvas previously relied on an inline wrapper only,
+   so the layers themselves needed positioning or they painted transparent. */
+.kdci-canvas {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #050507;
+  touch-action: none;
+  -ms-touch-action: none;
+}
+
+.world-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.grid-layer {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(212, 175, 55, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 40%, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+/* Connection layer: fixed-size svg, keep it behind nodes. */
+.connection-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gold-stream-line {
+  stroke: #d4af37;
+  stroke-opacity: 0.35;
+  stroke-width: 1.25;
+  fill: none;
+}
+
+.gold-stream-line.stream-active,
+.gold-stream-line.stream-hot {
+  stroke-opacity: 0.9;
+  stroke-width: 2;
+}
+
+/* Nodes */
+.holo-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 2;
+  will-change: transform;
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+.holo-node:hover {
+  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.65));
+}
+
+.holo-node.selected {
+  filter: drop-shadow(0 0 16px rgba(244, 162, 21, 0.95));
+}
+
+.holo-node.status-declared-gap,
+.holo-node.is-declared-gap {
+  filter: none;
+  opacity: 0.82;
+}
+
+.holo-node .orbit-ring {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: 0 0 22px rgba(212, 175, 55, 0.22), inset 0 0 22px rgba(212, 175, 55, 0.14);
+  pointer-events: none;
+}
+
+.holo-node.selected .orbit-ring {
+  border-color: rgba(255, 215, 0, 0.95);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.45), inset 0 0 30px rgba(255, 215, 0, 0.22);
+}
+
+.node-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  text-align: center;
+  color: #f5f2eb;
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(212, 175, 55, 0.22),
+    rgba(5, 5, 7, 0.94) 72%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 0 26px rgba(212, 175, 55, 0.18), inset 0 0 24px rgba(0, 0, 0, 0.65);
+  box-sizing: border-box;
+}
+
+.node-sector {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d4af37;
+  opacity: 0.9;
+}
+
+.node-title {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #f5f2eb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.node-meta {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.62);
+}
+
+/* HUD bar */
+.desktop-hud-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+  background: rgba(5, 5, 7, 0.82);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f5f2eb;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hud-brand {
+  font-weight: 700;
+  color: #d4af37;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-cmd-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: rgba(212, 175, 55, 0.1);
+  color: #f5f2eb;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-cmd-btn:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #d4af37;
+}
+
+.hud-cmd-btn:active {
+  background: rgba(212, 175, 55, 0.32);
+  transform: translateY(1px);
+}
+
+@media (max-width: 768px) {
+  .desktop-hud-bar {
+    font-size: 10px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+  }
+
+  .hud-cmd-btn {
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+}
+
+/* Floating command-bar trigger — visible on desktop and mobile so pinning can
+   be exercised without a keyboard or a multi-finger gesture. */
+.kdci-cmd-trigger {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  appearance: none;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: rgba(5, 5, 7, 0.88);
+  color: #f5f2eb;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 11px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.22);
+}
+
+.kdci-cmd-trigger:hover {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: #d4af37;
+}
+
+.kdci-cmd-trigger:active {
+  transform: translateX(-50%) translateY(1px);
+  background: rgba(212, 175, 55, 0.34);
+}

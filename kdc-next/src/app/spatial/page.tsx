@@ -73,6 +73,17 @@ export default function SpatialPage() {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#050505' }}>
+      {/* Visible command-bar trigger: reachable on touch with no keyboard
+          and no multi-finger gesture. */}
+      <button
+        type="button"
+        className="kdci-cmd-trigger"
+        onClick={openCommand}
+        aria-label="Open command bar"
+      >
+        ⌘K COMMAND
+      </button>
+
       <KDCICanvas
         initialNodes={nodes}
         links={links as EcosystemLink[]}

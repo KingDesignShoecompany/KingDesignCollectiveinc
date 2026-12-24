@@ -19,9 +19,19 @@ describe('trace', () => {
     expect(debugSpy).not.toHaveBeenCalled();
   });
 
-  it('is on by default when nothing is stored', () => {
+  it('is OFF by default when nothing is stored and no build flag is set', () => {
     trace('T', { a: 1 });
+    expect(debugSpy).not.toHaveBeenCalled();
+  });
+
+  it('turns on when the build default flag is true', async () => {
+    vi.resetModules();
+    // Simulate the diagnostic build injecting the flag before import.
+    vi.stubEnv('NEXT_PUBLIC_KDCI_TRACE_DEFAULT', 'true');
+    const { trace: trace2 } = await import('./trace');
+    trace2('T', { a: 1 });
     expect(debugSpy).toHaveBeenCalledWith('[T] {"a":1}');
+    vi.unstubAllEnvs();
   });
 
   it('setTraceEnabled(false) persists the disable', () => {
