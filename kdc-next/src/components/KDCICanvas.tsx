@@ -290,6 +290,7 @@ export default function KDCICanvas({
     });
   }, []);
 
+
   const handleRadialAction = useCallback(
     (action: RadialActionId, nodeId?: string) => {
       const targetNode = nodesRef.current.find((n) => n.id === nodeId) as
@@ -525,26 +526,6 @@ export default function KDCICanvas({
             })}
           </div>
 
-          <RadialMenu
-            state={radialState}
-            nodeTitle={
-              radialState.nodeId
-                ? (nodesRef.current.find((n) => n.id === radialState.nodeId) as
-                    | KDCINode
-                    | undefined)?.title
-                : undefined
-            }
-            isDeclaredGap={
-              radialState.nodeId
-                ? (nodesRef.current.find((n) => n.id === radialState.nodeId) as
-                    | KDCINode
-                    | undefined)?.isDeclaredGap
-                : undefined
-            }
-            onAction={handleRadialAction}
-            onClose={() => setRadialState((prev) => ({ ...prev, visible: false }))}
-          />
-
           <SearchCommandBar
             open={commandOpen}
             nodes={nodesRef.current as unknown as readonly KDCINode[]}
@@ -613,6 +594,31 @@ export default function KDCICanvas({
           />
         </>
       )}
+
+      {/*
+        RadialMenu is mounted unconditionally, outside the isMobile branch,
+        so the radial menu is reachable on both desktop and radar layouts.
+        It returns null when radialState.visible is false.
+      */}
+      <RadialMenu
+        state={radialState}
+        nodeTitle={
+          radialState.nodeId
+            ? (nodesRef.current.find((n) => n.id === radialState.nodeId) as
+                | KDCINode
+                | undefined)?.title
+            : undefined
+        }
+        isDeclaredGap={
+          radialState.nodeId
+            ? (nodesRef.current.find((n) => n.id === radialState.nodeId) as
+                | KDCINode
+                | undefined)?.isDeclaredGap
+            : undefined
+        }
+        onAction={handleRadialAction}
+        onClose={() => setRadialState((prev) => ({ ...prev, visible: false }))}
+      />
     </div>
   );
 }

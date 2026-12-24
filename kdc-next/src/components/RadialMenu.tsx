@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 export type RadialActionId =
   | "workspace"
@@ -39,6 +39,16 @@ export function RadialMenu({
   onAction,
   onClose,
 }: Props) {
+  // Ignore backdrop clicks that arrive from the same gesture that opened the
+  // menu (a long-press synthesizes a click shortly after opening), so the
+  // menu does not dismiss itself immediately. Set the timestamp during render
+  // (not in an effect) so it is current before the first synthetic click.
+  const openedAtRef = useRef(0);
+  if (state.visible && openedAtRef.current === 0) {
+    openedAtRef.current = Date.now();
+  }
+  if (!state.visible) openedAtRef.current = 0;
+
   if (!state.visible) return null;
 
   const radius = 92;
@@ -52,9 +62,18 @@ export function RadialMenu({
   return (
     <div
       className="radial-backdrop"
-      onClick={onClose}
+      onClick={(e) => {
+        // Ignore the synthetic click that follows the long-press which
+        // opened the menu (within a short window), so the menu stays up.
+        if (Date.now() - openedAtRef.current < 400) return;
+        onClose();
+      }}
       onContextMenu={(e) => {
         e.preventDefault();
+        // Ignore the contextmenu that some browsers synthesize for a
+        // long-press, otherwise it closes the menu immediately after it
+        // opens. Same open-window guard as the backdrop click.
+        if (Date.now() - openedAtRef.current < 400) return;
         onClose();
       }}
     >
