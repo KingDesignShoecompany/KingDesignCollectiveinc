@@ -17,3 +17,6 @@ Thumbs.db
 
 # Playwright config
 playwright.config.js
+
+# Local backups (snapshot manifests only)
+backups/
