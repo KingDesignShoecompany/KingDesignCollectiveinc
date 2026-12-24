@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from 'react';
 import KDCICanvas, { type KDCINode, type EcosystemLink } from '../../components/KDCICanvas';
-import { MobileRadarView } from '../../components/MobileRadarView';
 import { SearchCommandBar } from '../../components/SearchCommandBar';
 import { buildEcosystemNodes } from '../../lib/ecosystemNodes';
 import { triggerTactilePulse } from '../../lib/nativeBridge';
@@ -82,16 +81,7 @@ export default function SpatialPage() {
         onFocusNode={handleFocusNode}
         onLaunchRoute={handleLaunchRoute}
       />
-      <MobileRadarView
-        nodes={nodes}
-        links={links}
-        selectedId={selectedId}
-        onSelectNode={handleSelectNode}
-        onOpenWorkspace={handleOpenWorkspace}
-        onOpenCommandBar={openCommand}
-        onLongPressNode={handleLongPressNode}
-      />
-      <SearchCommandBar
+<SearchCommandBar
         open={commandOpen}
         nodes={nodes}
         onClose={closeCommand}

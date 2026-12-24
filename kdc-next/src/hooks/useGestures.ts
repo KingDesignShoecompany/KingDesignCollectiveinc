@@ -7,9 +7,9 @@
  * and applies them to CameraState directly.
  *
  * Design contract:
- *  - Binder is a ref callback on the container element: `ref={el =>
- *    useGestures(el, handlers)}`. No [ref, handlers] dependency-array
- *    coupling, so the effect never re-binds listeners.
+ *  - Effect binds pointer/touch listeners directly to `ref.current` once
+ *    mounted. (This used to return a binder object that the caller never
+ *    consumed — no listeners were attached and all gestures were dead.)
  *  - Long-press holdTimer is cancelled inside onPointerMove as soon as
  *    pointer travel exceeds 4px (only when dragging a node).
  *  - Cross-type priority: 2-finger > 1-finger > hold > 3-finger.
@@ -35,17 +35,6 @@ export function useGestures<TNode extends { id: string }>(
   ref: React.RefObject<HTMLElement | null>,
   handlers: GestureHandlers<TNode>
 ) {
-  // ---- Ref-binder: called once by the canvas container ----
-  const bindersRef = useRef<{
-    onPointerDown: (e: React.PointerEvent<HTMLElement>) => void;
-    onPointerMove: (e: React.PointerEvent<HTMLElement>) => void;
-    onPointerUp: (e: React.PointerEvent<HTMLElement>) => void;
-    onPointerLeave: (e: React.PointerEvent<HTMLElement>) => void;
-    onWheel: (e: React.WheelEvent<HTMLElement>) => void;
-    onTouchStart: (e: React.TouchEvent<HTMLElement>) => void;
-    onTouchMove: (e: React.TouchEvent<HTMLElement>) => void;
-    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => void;
-  } | null>(null);
 
   // ---- Gesture state (all in refs; zero React state during gestures) ----
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -61,45 +50,45 @@ export function useGestures<TNode extends { id: string }>(
   const tap3ActiveRef = useRef(false);
 
   const onPointerDown = useCallback(
-    (e: React.PointerEvent<HTMLElement>) => {
-      e.preventDefault();
-      const id = e.pointerId;
-      const x = e.clientX;
-      const y = e.clientY;
-      const el = ref.current;
-      if (!el) return;
+      (e: React.PointerEvent<HTMLElement>) => {
+        e.preventDefault();
+        const id = e.pointerId;
+        const x = e.clientX;
+        const y = e.clientY;
+        const el = ref.current;
+        if (!el) return;
 
-      // Don't steal a gesture already in flight.
-      if (pointersRef.current.size > 0) return;
+        // A gesture already in flight: still record the pointer so a 2nd/3rd
+        // finger is tracked. (BEFORE THE FIX this returned early, so the third
+        // finger never entered the map and >= 3 could never be reached.)
+        pointersRef.current.set(id, { x, y });
 
-      pointersRef.current.set(id, { x, y });
+        // 3-finger tap: requires >= 3 simultaneous pointers.
+        if (pointersRef.current.size >= 3) {
+          setTap3Active(true);
+          tap3TimerRef.current = window.setTimeout(() => {
+            if (tap3ActiveRef.current) {
+              handlers.onThreeFingerTap();
+              setTap3Active(false);
+            }
+          }, 120);
+          return;
+        }
 
-      // 3-finger tap: requires >= 3 simultaneous pointers.
-      if (pointersRef.current.size >= 3) {
-        setTap3Active(true);
-        tap3TimerRef.current = window.setTimeout(() => {
-          if (tap3ActiveRef.current) {
-            handlers.onThreeFingerTap();
-            setTap3Active(false);
-          }
-        }, 120);
-        return;
-      }
-
-      // 1 pointer: decide drag vs hold.
-      if (pointersRef.current.size === 1) {
-        setKind("drag");
-        holdTimerRef.current = window.setTimeout(() => {
-          if (holdActiveRef.current) return;
-          setHoldActive(true);
-          setKind("hold-grab");
-          const p = pointersRef.current.get(id);
-          if (p) handlers.onLongPress(p.x, p.y);
-        }, LONG_PRESS_MS);
-      }
-    },
-    [ref, handlers]
-  );
+        // 1 pointer: decide drag vs hold.
+        if (pointersRef.current.size === 1) {
+          setKind("drag");
+          holdTimerRef.current = window.setTimeout(() => {
+            if (holdActiveRef.current) return;
+            setHoldActive(true);
+            setKind("hold-grab");
+            const p = pointersRef.current.get(id);
+            if (p) handlers.onLongPress(p.x, p.y);
+          }, LONG_PRESS_MS);
+        }
+      },
+      [ref, handlers]
+    );
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
@@ -257,16 +246,17 @@ export function useGestures<TNode extends { id: string }>(
       for (const t of Array.from(e.changedTouches)) {
         pointersRef.current.delete(t.identifier);
       }
+
+      // A 3-finger tap must survive the final touchend: the timer was armed
+      // on touchstart (>=3) and firing it here would cancel it before the
+      // 120ms window elapses. Only clear the timer when NO tap3 sequence is
+      // pending.
       if (pointersRef.current.size === 0) {
         setKind("none");
         setHoldActive(false);
         if (holdTimerRef.current) {
           clearTimeout(holdTimerRef.current);
           holdTimerRef.current = null;
-        }
-        if (tap3TimerRef.current) {
-          clearTimeout(tap3TimerRef.current);
-          tap3TimerRef.current = null;
         }
         if (holdTimerIdRef.current !== null) {
           clearTimeout(holdTimerIdRef.current);
@@ -276,6 +266,10 @@ export function useGestures<TNode extends { id: string }>(
           handlers.onPan(dragDxRef.current, dragDyRef.current);
           dragDxRef.current = 0;
           dragDyRef.current = 0;
+        }
+        if (!tap3ActiveRef.current && tap3TimerRef.current) {
+          clearTimeout(tap3TimerRef.current);
+          tap3TimerRef.current = null;
         }
       }
     },
@@ -295,19 +289,61 @@ export function useGestures<TNode extends { id: string }>(
     tap3ActiveRef.current = v;
   }, []);
 
-  // ---- Expose the binder ----
+  // ---- Attach listeners to the container ----
+  //   THE BUG: nothing ever consumed the returned binder, so no pointer/touch
+  //   listeners were bound on .kdci-canvas and gestures were dead.
   useEffect(() => {
-    bindersRef.current = {
+      const el = ref.current;
+      if (!el) return;
+
+      const onDown = (e: Event) => {
+        onPointerDown(e as unknown as React.PointerEvent<HTMLElement>);
+      };
+      const onMove = (e: Event) => {
+        onPointerMove(e as unknown as React.PointerEvent<HTMLElement>);
+      };
+      const onUp = (e: Event) => {
+        onPointerUp(e as unknown as React.PointerEvent<HTMLElement>);
+      };
+      const onTouchStart_ = (e: Event) => {
+        onTouchStart(e as unknown as React.TouchEvent<HTMLElement>);
+      };
+      const onTouchMove_ = (e: Event) => {
+        onTouchMove(e as unknown as React.TouchEvent<HTMLElement>);
+      };
+      const onTouchEnd_ = (e: Event) => {
+        onTouchEnd(e as unknown as React.TouchEvent<HTMLElement>);
+      };
+
+      // passive:false so preventDefault() in onPointerDown can cancel the
+      // browser's own scroll/zoom; touch-action:none on .kdci-canvas handles
+      // the rest.
+      el.addEventListener("pointerdown", onDown, { passive: false });
+      el.addEventListener("pointermove", onMove, { passive: false });
+      el.addEventListener("pointerup", onUp);
+      el.addEventListener("pointercancel", onUp);
+      el.addEventListener("touchstart", onTouchStart_, { passive: false });
+      el.addEventListener("touchmove", onTouchMove_, { passive: false });
+      el.addEventListener("touchend", onTouchEnd_);
+      el.addEventListener("touchcancel", onTouchEnd_);
+
+      return () => {
+        el.removeEventListener("pointerdown", onDown);
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerup", onUp);
+        el.removeEventListener("pointercancel", onUp);
+        el.removeEventListener("touchstart", onTouchStart_);
+        el.removeEventListener("touchmove", onTouchMove_);
+        el.removeEventListener("touchend", onTouchEnd_);
+        el.removeEventListener("touchcancel", onTouchEnd_);
+      };
+    }, [
+      ref,
       onPointerDown,
       onPointerMove,
       onPointerUp,
-      onPointerLeave: onPointerUp,
-      onWheel,
       onTouchStart,
       onTouchMove,
       onTouchEnd,
-    };
-  }, [onPointerDown, onPointerMove, onPointerUp, onWheel, onTouchStart, onTouchMove, onTouchEnd]);
-
-  return bindersRef.current as ReturnType<typeof useGestures<TNode>>;
-}
+    ]);
+  };

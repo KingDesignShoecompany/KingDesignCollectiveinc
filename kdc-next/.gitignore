@@ -13,3 +13,6 @@ out-app/
 
 # Gradle daemon-generated
 android/gradle/gradle-daemon-jvm.properties
+
+# Build artifacts
+*.tsbuildinfo
