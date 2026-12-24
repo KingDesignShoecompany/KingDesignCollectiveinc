@@ -15,6 +15,20 @@ export const metadata = {
   manifest: '/tma-manifest.json',
 };
 
+
+// Enable the diagnostic trace when the URL carries ?trace=1. Runs before
+// hydration so the first interactions are already traced.
+if (typeof window !== "undefined") {
+  try {
+    const q = new URLSearchParams(window.location.search).get("trace");
+    if (q === "1" || q === "true") {
+      window.localStorage.setItem("kdci-trace", "1");
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

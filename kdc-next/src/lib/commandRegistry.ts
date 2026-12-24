@@ -1,4 +1,5 @@
 import { KDCINode } from "../components/KDCICanvas";
+import { flushNativeStorage } from "./nativeBridge";
 
 export type CommandKind = "node" | "system" | "workspace";
 
@@ -82,6 +83,12 @@ export function togglePinnedCommand(commandId: string): string[] {
       // Ignore storage errors
     }
   }
+
+  // Persist immediately so a pin survives an abrupt process kill (force-stop,
+  // swipe-from-recents) without relying on visibilitychange/pagehide, which
+  // those paths may never fire. Falls back silently if not in a native shell.
+  void flushNativeStorage();
+
   return next;
 }
 

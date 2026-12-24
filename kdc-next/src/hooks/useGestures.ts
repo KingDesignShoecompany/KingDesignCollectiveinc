@@ -17,6 +17,7 @@
  *    touchAction: none set on the canvas layer.
  */
 import { useCallback, useEffect, useRef } from "react";
+import { trace } from '../lib/trace';
 
 /** Spec: 480ms long-press opens RadialMenu without jitter-cancel. */
 export const LONG_PRESS_MS = 480;
@@ -49,46 +50,59 @@ export function useGestures<TNode extends { id: string }>(
   const holdActiveRef = useRef(false);
   const tap3ActiveRef = useRef(false);
 
+  /** Runtime-toggleable gesture trace (see src/lib/trace.ts). */
+  const traceGesture = (
+    event: string,
+    details: Record<string, unknown> = {}
+  ): void => {
+    trace("KDCI-GESTURE", { event, ...details });
+  };
+
   const onPointerDown = useCallback(
-      (e: React.PointerEvent<HTMLElement>) => {
-        e.preventDefault();
-        const id = e.pointerId;
-        const x = e.clientX;
-        const y = e.clientY;
-        const el = ref.current;
-        if (!el) return;
+    (e: React.PointerEvent<HTMLElement>) => {
+      e.preventDefault();
+      const id = e.pointerId;
+      const x = e.clientX;
+      const y = e.clientY;
+      const el = ref.current;
+      if (!el) return;
 
-        // A gesture already in flight: still record the pointer so a 2nd/3rd
-        // finger is tracked. (BEFORE THE FIX this returned early, so the third
-        // finger never entered the map and >= 3 could never be reached.)
-        pointersRef.current.set(id, { x, y });
+      traceGesture("pointerdown", { pointerId: id, x, y, active: pointersRef.current.size + 1 });
 
-        // 3-finger tap: requires >= 3 simultaneous pointers.
-        if (pointersRef.current.size >= 3) {
-          setTap3Active(true);
-          tap3TimerRef.current = window.setTimeout(() => {
-            if (tap3ActiveRef.current) {
-              handlers.onThreeFingerTap();
-              setTap3Active(false);
-            }
-          }, 120);
-          return;
-        }
+      // A gesture already in flight: still record the pointer so a 2nd/3rd
+      // finger is tracked. (BEFORE THE FIX this returned early, so the third
+      // finger never entered the map and >= 3 could never be reached.)
+      pointersRef.current.set(id, { x, y });
 
-        // 1 pointer: decide drag vs hold.
-        if (pointersRef.current.size === 1) {
-          setKind("drag");
-          holdTimerRef.current = window.setTimeout(() => {
-            if (holdActiveRef.current) return;
-            setHoldActive(true);
-            setKind("hold-grab");
-            const p = pointersRef.current.get(id);
-            if (p) handlers.onLongPress(p.x, p.y);
-          }, LONG_PRESS_MS);
-        }
-      },
-      [ref, handlers]
-    );
+      // 3-finger tap: requires >= 3 simultaneous pointers.
+      if (pointersRef.current.size >= 3) {
+        setTap3Active(true);
+        traceGesture("tap3-armed", { pointerId: id, active: pointersRef.current.size });
+        tap3TimerRef.current = window.setTimeout(() => {
+          if (tap3ActiveRef.current) {
+            traceGesture("tap3-fired", { pointerId: id });
+            handlers.onThreeFingerTap();
+            setTap3Active(false);
+          }
+        }, 120);
+        return;
+      }
+
+      // 1 pointer: decide drag vs hold.
+      if (pointersRef.current.size === 1) {
+        setKind("drag");
+        holdTimerRef.current = window.setTimeout(() => {
+          if (holdActiveRef.current) return;
+          setHoldActive(true);
+          setKind("hold-grab");
+          traceGesture("longpress-fired", { pointerId: id, x, y });
+          const p = pointersRef.current.get(id);
+          if (p) handlers.onLongPress(p.x, p.y);
+        }, LONG_PRESS_MS);
+      }
+    },
+    [ref, handlers]
+  );
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent<HTMLElement>) => {
@@ -203,11 +217,14 @@ export function useGestures<TNode extends { id: string }>(
       for (const t of Array.from(e.touches)) {
         pointersRef.current.set(t.identifier, { x: t.clientX, y: t.clientY });
       }
+      traceGesture("touchstart", { touches: e.touches.length, identifiers: Array.from(e.touches).map((t) => t.identifier) });
       // 3-finger tap via touch.
       if (e.touches.length >= 3) {
         setTap3Active(true);
+        traceGesture("tap3-armed", { via: "touch", active: e.touches.length });
         tap3TimerRef.current = window.setTimeout(() => {
           if (tap3ActiveRef.current) {
+            traceGesture("tap3-fired", { via: "touch" });
             handlers.onThreeFingerTap();
             setTap3Active(false);
           }
@@ -246,6 +263,7 @@ export function useGestures<TNode extends { id: string }>(
       for (const t of Array.from(e.changedTouches)) {
         pointersRef.current.delete(t.identifier);
       }
+      traceGesture("touchend", { changed: e.changedTouches.length, active: pointersRef.current.size });
 
       // A 3-finger tap must survive the final touchend: the timer was armed
       // on touchstart (>=3) and firing it here would cancel it before the
@@ -268,6 +286,7 @@ export function useGestures<TNode extends { id: string }>(
           dragDyRef.current = 0;
         }
         if (!tap3ActiveRef.current && tap3TimerRef.current) {
+          traceGesture("gesture-cancelled", { reason: "all pointers lifted before 120ms" });
           clearTimeout(tap3TimerRef.current);
           tap3TimerRef.current = null;
         }

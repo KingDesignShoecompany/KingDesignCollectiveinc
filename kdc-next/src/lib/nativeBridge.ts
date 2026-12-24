@@ -2,6 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { StatusBar, Style } from "@capacitor/status-bar";
+import { trace } from "./trace";
 
 /** Canonical durable keys carried across WebView memory reclamation. */
 const DURABLE_KEYS = [
@@ -24,9 +25,11 @@ export async function hydrateNativeStorage(): Promise<void> {
       if (item.value) {
         window.localStorage.setItem(key, item.value);
       }
+      // Trace: proves the read succeeded and shows what was restored.
+      trace("KDCI-PREFS", { op: "get", key, found: Boolean(item.value) });
     }
-  } catch {
-    // Ignore on platforms where preferences is unavailable
+  } catch (err) {
+    trace("KDCI-PREFS", { op: "get:error", message: String(err) });
   }
 }
 
@@ -38,10 +41,11 @@ export async function flushNativeStorage(): Promise<void> {
       const value = window.localStorage.getItem(key);
       if (value) {
         await Preferences.set({ key, value });
+        trace("KDCI-PREFS", { op: "set", key, bytes: value.length });
       }
     }
-  } catch {
-    // Ignore on platforms where preferences is unavailable
+  } catch (err) {
+    trace("KDCI-PREFS", { op: "set:error", message: String(err) });
   }
 }
 

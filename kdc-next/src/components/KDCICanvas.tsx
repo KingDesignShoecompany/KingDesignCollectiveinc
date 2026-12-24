@@ -18,6 +18,7 @@ import {
 } from '../lib/nativeBridge';
 import { recordWorkspaceOpen, recordWorkspaceTabVisit, recordWorkspaceLaunch, recordSpatialTransition } from '../lib/commandAnalytics';
 import '../styles/canvas.css';
+import { trace } from '../lib/trace';
 
 /** True when the viewport is under the mobile radar threshold (768px). */
 export function useMobileRadar(): boolean {
@@ -217,6 +218,7 @@ export default function KDCICanvas({
       openRadialAt(x, y);
     },
     onThreeFingerTap: () => {
+      trace("KDCI-GESTURE", { event: "three-finger-open-command-bar" });
       setCommandOpen(true);
       onOpenCommandBar?.();
     },
