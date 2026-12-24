@@ -33,8 +33,14 @@ describe('dashboard data', () => {
     expect(INSIGHTS.every((i) => i.tag)).toBe(true);
   });
 
-  it('has 7 subsidiary modules (dashboard itself excluded)', () => {
-    expect(MODULES).toHaveLength(7);
+  it('has 9 module entries: 7 subsidiaries + KDCI Gaming + PTA Business Suite', () => {
+    expect(MODULES).toHaveLength(9);
+  });
+
+  it('includes KDCI Gaming and PTA Business Suite entry points', () => {
+    const hrefs = MODULES.map((m) => m.href.replace(/\/+$/, ''));
+    expect(hrefs).toContain('/gaming');
+    expect(hrefs).toContain('/tma');
   });
 
   it('canonical subsidiaries are exactly the 7 approved names/sectors', () => {
@@ -69,7 +75,7 @@ describe('dashboard data', () => {
   it('searchModules filters by title/tagline, case-insensitive', () => {
     expect(searchModules('shoe').map((m) => m.title)).toContain('KingDesignShoeCo');
     expect(searchModules('arcade').map((m) => m.title)).toContain('Still Alive Arcade');
-    expect(searchModules('').length).toBe(7);
+    expect(searchModules('').length).toBe(9);
     const mod = searchModules('travel');
     expect(mod.length).toBeGreaterThan(0);
   });

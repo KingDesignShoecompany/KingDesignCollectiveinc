@@ -20,6 +20,7 @@ export const KPIS: Kpi[] = [
 ];
 
 export const MODULES: Module[] = [
+  { href: '/gaming/', kind: 'controller', title: 'KDCI Gaming', tagline: 'Aura Champions · Still Alive Arcade', badge: 'Division' },
   { href: '/travel-index/', kind: 'globe', title: 'Vagary Index', tagline: 'Explore the world.' },
   { href: '/shoe-brand/', kind: 'shoe', title: 'KingDesignShoeCo', tagline: 'Step into impact.' },
   { href: '/kids-channel/', kind: 'cards', title: 'Seven Minute Story Sessions', tagline: 'Bedtime videos', badge: 'Now Playing' },
@@ -27,6 +28,7 @@ export const MODULES: Module[] = [
   { href: '/innovation-hub/', kind: 'bulb', title: 'BreightColletive', tagline: 'Build the future.' },
   { href: '/still-alive-arcade/', kind: 'controller', title: 'Still Alive Arcade', tagline: 'Compete & earn.' },
   { href: '/ewaste-recycling/', kind: 'recycle', title: 'KDCI reclamation and restoration', tagline: 'Recycle. Recover. Reuse.' },
+  { href: '/tma/', kind: 'crown', title: 'PTA Business Suite', tagline: 'Healthcare software: visits, invoicing, mileage, tax.', badge: 'New' },
 ];
 
 export const ACTIVITY: ActivityItem[] = [

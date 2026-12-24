@@ -5,10 +5,16 @@ import { usePathname } from 'next/navigation';
 import { useCart } from '../hooks/useCart';
 import { CANONICAL_SUBSIDIARIES, getSubsidiaryRoute } from '../lib/subsidiaries';
 
-const TOOL_PAGES = [{ href: '/', label: 'Dashboard', ico: '◈' }];
+const TOOL_PAGES = [
+  { href: '/', label: 'Dashboard', ico: '◈' },
+  { href: '/gaming/', label: 'KDCI Gaming', ico: '🎮' },
+  { href: '/tma/', label: 'PTA Business Suite', ico: '🩺' },
+];
+
+const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 
 export default function Sidebar() {
-  const pathname = usePathname() || '';
+  const pathname = norm(usePathname() || '');
   const { count } = useCart();
 
   return (
@@ -26,10 +32,11 @@ export default function Sidebar() {
       <div className="nav-section-title">Navigation</div>
       <nav className="nav-list">
         {TOOL_PAGES.map((page) => {
+          const href = norm(page.href);
           const active =
-            page.href === '/'
-              ? pathname === '/' || pathname === ''
-              : pathname === page.href || pathname.startsWith(page.href + '/');
+            href === '/'
+              ? pathname === '/'
+              : pathname === href || pathname.startsWith(href + '/');
           return (
             <Link
               key={page.href}
