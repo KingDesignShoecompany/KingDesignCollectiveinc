@@ -28,8 +28,8 @@ const rail = [
   { href: '/', label: 'Command Deck', ico: '◈' },
   { href: '/tma/', label: 'Live Telemetry', ico: '📡' },
   { href: '/travel-index/', label: 'Global Matrix', ico: '🗺️' },
-  { href: '/tma/', label: 'System Logs & Alerts', ico: '🛠️' },
-  { href: '/tma/', label: 'Configuration', ico: '⚙️' },
+  { href: '/safety/', label: 'System Logs & Alerts', ico: '🛠️' },
+  { href: '/tma/configuration/', label: 'Configuration', ico: '⚙️' },
 ];
 
 // Eight pillar cards: id, label, blurb, stats (tabular), accent, hero key or svg kind.
@@ -323,7 +323,7 @@ function MasterCanvas() {
       <div className="kd-map">
         <div className="kd-map-grid" aria-hidden="true" />
         <svg className="kd-map-arcs" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g fill="rgba(212,175,55,0.10)" stroke="rgba(212,175,55,0.35)" strokeWidth="1">
+          <g fill="rgba(212,175,55,0.22)" stroke="rgba(212,175,55,0.65)" strokeWidth="1.2">
             {/* continent silhouettes (simplified recognizable shapes) */}
             <path d="M180 180 q30 -35 70 -20 q25 -18 55 0 q30 10 20 40 q-10 25 -40 20 q-40 0 -45 -30 q-10 -20 -30 -10 Z" />
             <path d="M300 300 q20 -40 60 -30 q30 10 20 45 q-15 35 -60 25 q-40 -10 -20 -40 Z" />

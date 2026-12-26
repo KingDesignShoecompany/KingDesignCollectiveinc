@@ -1095,8 +1095,8 @@ a { color: var(--gold); }
 }
 /* allow internal scrolling only for the bottom-row tall cards */
 .kd-row-bottom > .kd-pillar { overflow: auto; }
-/* left/right column pillars: internal scroll so nothing is clipped at the edge */
-.kd-col-left > .kd-pillar, .kd-col-right > .kd-pillar { overflow: auto; }
+/* left/right column pillar bodies: overflow-hidden; content fits via xl tightening below */
+.kd-col-left > .kd-pillar, .kd-col-right > .kd-pillar { overflow: hidden; }
 .kd-bento > * { min-width: 0; min-height: 0; }
 /* route pills stay attached and visible */
 .kd-pillar-routes { margin-top: auto; padding-top: 4px; }
@@ -1198,4 +1198,69 @@ a { color: var(--gold); }
   .kd-row-bottom { grid-template-columns: 1fr; }
   .kd-canvas { grid-column: auto; grid-row: auto; width: 100%; }
   .kd-footer { flex-wrap: wrap; padding: 8px 14px; }
+}
+
+/* === KDCI Configuration (/tma/configuration) — deck rail target === */
+.cfg-page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  background:
+    radial-gradient(800px 400px at 50% -10%, rgba(212,175,55,0.10), transparent 60%),
+    #08080a;
+  min-height: 100vh;
+  color: #f3e5ab;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.cfg-head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.cfg-crown { font-size: 2rem; color: #facc15; filter: drop-shadow(0 0 12px rgba(212,175,55,0.5)); }
+.cfg-title { font-family: Fraunces, Georgia, serif; font-size: 1.8rem; margin: 0; color: #f7f3e6; }
+.cfg-sub { margin: 2px 0 0; font-size: 0.72rem; color: #b9a86a; letter-spacing: 0.10em; text-transform: uppercase; }
+.cfg-section {
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(212,175,55,0.30);
+  background: rgba(15,16,20,0.90);
+  box-shadow: 0 0 15px rgba(212,175,55,0.08);
+}
+.cfg-h2 { font-size: 1rem; margin: 0 0 12px; color: #f3e5ab; letter-spacing: 0.04em; }
+.cfg-list { list-style: none; margin: 0; padding: 0; }
+.cfg-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.cfg-row:last-child { border-bottom: 0; }
+.cfg-row-name { font-size: 0.9rem; color: #ececec; }
+.cfg-row-detail { font-size: 0.74rem; color: #a99f74; margin-top: 2px; }
+.cfg-pill {
+  padding: 5px 12px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; white-space: nowrap;
+  color: #0a0a0a; background: linear-gradient(90deg, #d4af37, #facc15);
+}
+.cfg-switch {
+  position: relative; width: 46px; height: 26px; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(212,175,55,0.35);
+  transition: background 0.15s ease;
+  flex: 0 0 auto;
+}
+.cfg-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%; background: #cfc89a;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.cfg-switch.on { background: linear-gradient(90deg, #d4af37, #facc15); border-color: rgba(212,175,55,0.5); }
+.cfg-switch.on::after { transform: translateX(20px); background: #0a0a0a; }
+.cfg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; font-size: 0.72rem; color: #a99f74; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .cfg-page { padding: 20px 14px 48px; }
+  .cfg-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cfg-foot { flex-direction: column; align-items: flex-start; }
+}
+
+/* xl (1280+ incl 1440/1920): tighter gap + 48px images so 1440 bodies fit, no clip */
+@media (min-width: 1280px) {
+  .kd-pillar { gap: 8px; }
+  .kd-pillar-img { height: 48px; max-height: 48px; }
+  .kd-pillar-img img { max-height: 48px; }
 }
