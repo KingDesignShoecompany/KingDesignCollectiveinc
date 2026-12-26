@@ -16,3 +16,7 @@ android/gradle/gradle-daemon-jvm.properties
 
 # Build artifacts
 *.tsbuildinfo
+
+# build output (M1-004)
+.next-t7/
+out-live/

@@ -1275,3 +1275,12 @@ a { color: var(--gold); }
   .kd-pillar-img { height: 48px; max-height: 48px; }
   .kd-pillar-img img { max-height: 48px; }
 }
+
+/* === Telemetry badge (b) + canvas headrow === */
+.kd-canvas-headrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.kd-tel-badge {
+  flex: 0 0 auto; padding: 3px 9px; border-radius: 999px;
+  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; white-space: nowrap;
+}
+.kd-tel-badge.live { color: #050505; background: linear-gradient(90deg, #3ddc97, #7ef0b8); border: 1px solid rgba(61,220,151,0.5); }
+.kd-tel-badge.fallback { color: #cfc89a; background: rgba(0,0,0,0.45); border: 1px solid rgba(212,175,55,0.4); }

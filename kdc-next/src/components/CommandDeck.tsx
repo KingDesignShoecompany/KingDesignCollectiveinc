@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { KDCI_VENTURE_METADATA } from '../data/nodeMetadata';
 import { publicUrl } from '../lib/routeGuard';
+import { useKdcTelemetry } from '../lib/useKdcTelemetry';
 
 const VENTURES = Object.values(KDCI_VENTURE_METADATA);
 
@@ -309,14 +310,25 @@ function PillarCard({ p }: { p: Pillar }) {
 function MasterCanvas() {
   const Toggles = ['Node Toggle', 'Network Status', 'Telemetry Density'];
   const [tog, setTog] = useState<Record<string, boolean>>({ 'Node Toggle': true, 'Network Status': true, 'Telemetry Density': false });
+  // (b) live telemetry for the canvas metrics + source badge.
+  const { data: tel } = useKdcTelemetry();
+  const telLive = !!tel && tel.source === 'live' && !tel.offline;
+  const telHealth = tel?.collective.healthAvg || 0;
+  const telProjects = tel?.collective.projects || 0;
+  const telVentures = tel?.collective.ventures || 0;
   return (
     <section className="kd-card kd-canvas" aria-label="Master Intelligence Canvas">
       <div className="kd-canvas-head">
-        <h2 className="kd-canvas-title">Master Intelligence Canvas // Global Operations Network</h2>
+        <div className="kd-canvas-headrow">
+          <h2 className="kd-canvas-title">Master Intelligence Canvas // Global Operations Network</h2>
+          <span className={`kd-tel-badge ${telLive ? 'live' : 'fallback'}`} title={tel?.note || ''}>
+            {telLive ? '● LIVE' : '● FALLBACK · OFFLINE'}
+          </span>
+        </div>
         <div className="kd-canvas-metrics">
-          <span><b className="tabular-nums">12.8M</b> GLOBAL IMPACT</span>
-          <span><b className="tabular-nums">86</b> ACTIVE PROJECTS</span>
-          <span><b className="tabular-nums">9.8/10</b> INTELLIGENCE</span>
+          <span><b className="tabular-nums">{telLive && telHealth ? (telHealth / 100).toFixed(2) + '/10' : '9.8/10'}</b> INTELLIGENCE</span>
+          <span><b className="tabular-nums">{telLive && telProjects ? telProjects : '86'}</b> ACTIVE PROJECTS</span>
+          <span><b className="tabular-nums">{telLive && telVentures ? telVentures : '12.8M'}</b> {telLive && telVentures ? 'VENTURES' : 'GLOBAL IMPACT'}</span>
         </div>
       </div>
 
