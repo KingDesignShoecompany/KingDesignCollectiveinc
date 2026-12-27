@@ -335,7 +335,7 @@ function MasterCanvas() {
       <div className="kd-map">
         <div className="kd-map-grid" aria-hidden="true" />
         <svg className="kd-map-arcs" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g fill="rgba(212,175,55,0.22)" stroke="rgba(212,175,55,0.65)" strokeWidth="1.2">
+          <g fill="rgba(212,175,55,0.30)" stroke="rgba(240,200,90,0.85)" strokeWidth="1.4">
             {/* continent silhouettes (simplified recognizable shapes) */}
             <path d="M180 180 q30 -35 70 -20 q25 -18 55 0 q30 10 20 40 q-10 25 -40 20 q-40 0 -45 -30 q-10 -20 -30 -10 Z" />
             <path d="M300 300 q20 -40 60 -30 q30 10 20 45 q-15 35 -60 25 q-40 -10 -20 -40 Z" />
@@ -344,7 +344,7 @@ function MasterCanvas() {
             <path d="M820 320 q25 -30 60 -15 q25 15 10 40 q-20 30 -55 20 q-40 -10 -30 -35 Z" />
             <path d="M600 380 q20 -20 50 -10 q25 15 10 35 q-20 25 -55 10 q-35 -10 -15 -40 Z" />
           </g>
-          <g stroke="rgba(250,204,21,0.55)" strokeWidth="1.4" fill="none">
+          <g stroke="rgba(250,204,21,0.85)" strokeWidth="1.6" fill="none">
             <path d="M300 210 Q450 160 600 300 T900 220" />
             <path d="M340 300 Q500 340 600 300 T860 360" />
             <path d="M600 300 L420 140" />

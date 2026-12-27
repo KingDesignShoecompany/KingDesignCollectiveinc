@@ -1,13 +1,11 @@
 'use client';
 
-// useKdcTelemetry — (b) live telemetry for the static-exported deck.
-// Fetches read-only sources client-side in priority order:
-//   1) Supabase REST (KDCI_SUPABASE_URL + ANON_KEY) for venture metrics
-//   2) OS API (NEXT_PUBLIC_OS_API /dashboard) for aggregate counts
-//   3) n8n status webhook (KDCI_N8N_STATUS_WEBHOOK) when configured
-// Falls back to typed illustrative values (source:'fallback', offline:true) when
-// unconfigured or unreachable, with a visible OFFLINE/FALLBACK badge in the UI.
-// No server route is used so this works with `output: export` static builds.
+// (b) live telemetry for the static-exported deck — SUPABASE-ONLY (browser-safe, M2).
+// The only public data path is Supabase REST with a publishable/anon key + RLS.
+// Privileged integrations (OS API /dashboard, n8n status webhook) are intentionally
+// NOT fetched from the browser: their URLs/secrets must not ship in a static bundle.
+// On empty/failed Supabase -> typed fallback (source:'fallback', offline:true) and the
+// UI shows ● FALLBACK · OFFLINE.
 
 import { useEffect, useState } from 'react';
 
@@ -98,35 +96,25 @@ async function fetchSupabase(): Promise<TelemetryVenture[] | null> {
   }
 }
 
-async function fetchOsSummary(): Promise<{ projects: number; agents: number; ventures: number } | null> {
-  const base = process.env.NEXT_PUBLIC_OS_API || 'http://127.0.0.1:8090/api/v1';
-  try {
-    const res = await withTimeout(fetch(`${base}/dashboard`, { headers: { accept: 'application/json' } }), TIMEOUT);
-    if (!res || !res.ok) return null;
-    const d = await res.json().catch(() => null);
-    if (!d) return null;
-    const ventures = d.organizations?.subsidiaries ?? 0;
-    const projects = d.projects?.total ?? 0;
-    const agents = d.agents?.total ?? 0;
-    if (!ventures && !projects && !agents) return null;
-    return { ventures, projects, agents };
-  } catch {
-    return null;
+// Pure decision: Supabase rows (non-empty) -> LIVE; otherwise typed FALLBACK.
+// Exported for M2 reliability tests (empty DB / failure both resolve to fallback).
+export function resolveTelemetry(db: TelemetryVenture[] | null): TelemetryPayload {
+  if (db && db.length > 0) {
+    return {
+      generatedAt: new Date().toISOString(),
+      source: 'live',
+      offline: false,
+      collective: {
+        healthAvg: Math.round(db.reduce((s, v) => s + v.health, 0) / db.length),
+        projects: db.reduce((s, v) => s + v.projects, 0),
+        agents: db.reduce((s, v) => s + v.agents, 0),
+        ventures: db.length,
+      },
+      ventures: db,
+      n8n: null,
+    };
   }
-}
-
-async function fetchN8n(): Promise<{ configured: boolean; status: string | null; lastUpdated: string | null } | null> {
-  const hook = process.env.NEXT_PUBLIC_KDCI_N8N_STATUS_WEBHOOK;
-  if (!hook) return { configured: false, status: null, lastUpdated: null };
-  try {
-    const res = await withTimeout(fetch(hook, { headers: { accept: 'application/json' } }), TIMEOUT);
-    if (!res) return { configured: true, status: 'unreachable', lastUpdated: null };
-    const data = await res.json().catch(() => null);
-    const status = data && typeof data.status === 'string' ? data.status : data && data.ok === false ? 'error' : 'ok';
-    return { configured: true, status, lastUpdated: new Date().toISOString() };
-  } catch {
-    return { configured: true, status: 'error', lastUpdated: null };
-  }
+  return buildFallback();
 }
 
 export function useKdcTelemetry() {
@@ -137,32 +125,10 @@ export function useKdcTelemetry() {
     let cancelled = false;
     (async () => {
       try {
-        const [db, os, n8n] = await Promise.all([fetchSupabase(), fetchOsSummary(), fetchN8n()]);
+        // Supabase is the ONLY browser data source (publishable key + RLS).
+        const db = await fetchSupabase();
         if (cancelled) return;
-        if (db && db.length > 0) {
-          setData({
-            generatedAt: new Date().toISOString(),
-            source: 'live',
-            offline: false,
-            collective: {
-              healthAvg: Math.round(db.reduce((s, v) => s + v.health, 0) / db.length),
-              projects: db.reduce((s, v) => s + v.projects, 0),
-              agents: db.reduce((s, v) => s + v.agents, 0),
-              ventures: db.length,
-            },
-            ventures: db,
-            n8n,
-          });
-        } else {
-          const base = buildFallback();
-          setData({
-            ...base,
-            n8n: n8n ?? base.n8n,
-            collective: os
-              ? { ...base.collective, ventures: os.ventures || base.collective.ventures, projects: os.projects || base.collective.projects, agents: os.agents || base.collective.agents }
-              : base.collective,
-          });
-        }
+        setData(resolveTelemetry(db));
       } catch {
         if (!cancelled) setData(buildFallback());
       } finally {
