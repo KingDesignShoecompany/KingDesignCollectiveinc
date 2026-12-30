@@ -109,24 +109,35 @@ on conflict (slug) do update
       metric_value = excluded.metric_value;
 
 -- ---------------------------------------------------------------------------
--- 4. Verification (run before enabling live data).
---
---    Expect: [] (empty array), not rows, for anon on the private table.
---    Expect: 0 rows on the public table while everything is unpublished.
---    Expect: 8 rows after setting is_published = true.
---
---    curl -s -H "apikey: $NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
---         -H "Authorization: Bearer $NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" \
---         "$NEXT_PUBLIC_SUPABASE_URL/rest/v1/venture_telemetry_private?select=*"
---    -> must be [] or 401/403. Any rows here means RLS is misconfigured; stop.
---
---    curl -s ".../rest/v1/venture_dashboard_metrics?select=slug,health" \
---    -> must be [] while unpublished, 8 rows after publishing.
---
---    Negative write test (must be denied):
---    curl -s -X POST ".../rest/v1/venture_dashboard_metrics" \
---         -H "Content-Type: application/json" \
---         -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
---         -d '{"slug":"x","title":"x","health":1}'
 --    -> must be 401/403 or a permission error, never a 201.
+--
+-- NOTE ON TOOLING: these are HTTP requests, not SQL. Do NOT paste them into the
+-- Supabase SQL editor (which runs SQL only). Run them in a terminal instead:
+-- PowerShell on Windows, or curl/bash anywhere.
+--
+-- PowerShell equivalent:
+--   $env:SUPABASE_URL = "https://<project>.supabase.co"
+--   $env:ANON_KEY     = "<publishable-or-anon-key>"
+--   $h = @{ apikey = $env:ANON_KEY; Authorization = "Bearer $($env:ANON_KEY)"; Accept = "application/json" }
+--   $url = $env:SUPABASE_URL + "/rest/v1/"
+--
+--   # 1) private table must be denied for anon
+--   try { (Invoke-RestMethod -Uri "$url/venture_telemetry_private?select=*" -Headers $h -Method Get) | ConvertTo-Json -Compress }
+--   catch { "private-anon => HTTP $($_.Exception.Response.StatusCode.value__)" }
+--
+--   # 2) public table while unpublished must be []
+--   (Invoke-RestMethod -Uri "$url/venture_dashboard_metrics?select=slug,title,is_published" -Headers $h -Method Get) | ConvertTo-Json -Compress
+--
+--   # 3) write must be denied (expect 401/403, NOT 2xx)
+--   try {
+--     Invoke-RestMethod -Uri "$url/venture_dashboard_metrics" -Headers $h -Method Post -ContentType "application/json" -Body '{"slug":"x","title":"x","health":1}'
+--     "write-attempt => UNEXPECTED 2xx"
+--   } catch { "write-attempt => HTTP $($_.Exception.Response.StatusCode.value__)" }
+--
+-- Expected: 1) 401/403 or empty, 2) [] while unpublished, 3) 401/403.
+-- If 1 returns rows or 3 returns 2xx, stop: RLS is misconfigured, do not publish.
+--
+-- After a manual publisher update (SQL editor):
+--   update public.venture_dashboard_metrics set is_published = true;
+-- re-run 2 (expect 8 rows) and 3 (expect still denied).
 -- ---------------------------------------------------------------------------
