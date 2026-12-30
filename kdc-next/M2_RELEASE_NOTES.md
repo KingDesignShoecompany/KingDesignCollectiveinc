@@ -5,9 +5,10 @@ Status: **hold point.** Not merged to `main`, not deployed, no Actions secrets a
 
 ## State
 - Branch: `feature/kdci-m2-integrations`
-- HEAD: `cd0e43c` (fast-forward target for `main`)
-- Commits ahead of `main` (`7a321c5`): **9** (`a19981b` … `cd0e43c`)
-- Docs commit `cd0e43c` adds this file only; code tip is `92a84c3`.
+- HEAD: `f5083e6` (fast-forward target for `main`)
+- Commits ahead of `main` (`7a321c5`): **10** (`a19981b` … `f5083e6`)
+- This file has been corrected twice: `cd0e43c` introduced it, `f5083e6`
+  corrected the stale HEAD/ahead count. Code tip is `92a84c3`.
 - Working tree: clean. Secrets: none configured yet.
 
 ## Preflight nuance (verified)
