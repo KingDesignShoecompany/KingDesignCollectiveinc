@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 
 import CommandDeck from './CommandDeck';
+import { mapTelemetryRows } from '../lib/useKdcTelemetry';
 import type { TelemetryVenture } from '../lib/useKdcTelemetry';
 
 let container: HTMLDivElement;
@@ -115,4 +116,34 @@ describe('CommandDeck telemetry badge (M2 reliability)', () => {
     expect(container.innerHTML).not.toContain('127.0.0.1:8090');
     expect(container.innerHTML).not.toContain('5678');
   });
+
+describe('mapTelemetryRows (public table keyed by slug)', () => {
+  it('maps slug to id and reads snake_case columns', () => {
+    const out = mapTelemetryRows([
+      { slug: 'travel-index', title: 'The Vagary Index', health: 97, projects: 4, agents: 2, metric_label: 'INDEXED ROUTES', metric_value: '142 CITIES' },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0].id).toBe('travel-index'); // NOT 'undefined'
+    expect(out[0].title).toBe('The Vagary Index');
+    expect(out[0].health).toBe(97);
+    expect(out[0].projects).toBe(4);
+    expect(out[0].agents).toBe(2);
+    expect(out[0].metricLabel).toBe('INDEXED ROUTES');
+    expect(out[0].metricValue).toBe('142 CITIES');
+  });
+
+  it('falls back to id when slug is absent (private-table rows)', () => {
+    const out = mapTelemetryRows([{ id: 'abc', title: 'X', health: 50, projects: 1, agents: 1 }]);
+    expect(out[0].id).toBe('abc');
+  });
+
+  it('defaults missing numerics and metric text safely', () => {
+    const out = mapTelemetryRows([{ slug: 's' }]);
+    expect(out[0].health).toBe(0);
+    expect(out[0].projects).toBe(0);
+    expect(out[0].agents).toBe(0);
+    expect(out[0].metricLabel).toBe('METRIC');
+    expect(out[0].metricValue).toBe('');
+  });
+});
 });

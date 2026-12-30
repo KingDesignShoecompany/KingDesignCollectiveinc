@@ -67,6 +67,20 @@ function buildFallback(): TelemetryPayload {
   };
 }
 
+// Maps raw PostgREST rows to the dashboard contract.
+// The public table keys rows on `slug`, not `id`, so the mapping must not assume id.
+export function mapTelemetryRows(rows: any[]): TelemetryVenture[] {
+  return rows.map((r) => ({
+    id: String(r.slug ?? r.id ?? ''),
+    title: String(r.title ?? r.slug ?? ''),
+    health: Number(r.health ?? 0),
+    projects: Number(r.projects ?? 0),
+    agents: Number(r.agents ?? 0),
+    metricLabel: String(r.metric_label ?? 'METRIC'),
+    metricValue: String(r.metric_value ?? ''),
+  }));
+}
+
 async function fetchSupabase(): Promise<TelemetryVenture[] | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -74,7 +88,7 @@ async function fetchSupabase(): Promise<TelemetryVenture[] | null> {
   if (!url || !key) return null;
   try {
     const res = await withTimeout(
-      fetch(`${url.replace(/\/$/, '')}/rest/v1/${table}?select=id,title,health,projects,agents,metric_label,metric_value&limit=50`, {
+      fetch(`${url.replace(/\/$/, '')}/rest/v1/${table}?select=slug,title,health,projects,agents,metric_label,metric_value&limit=50`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
       }),
       TIMEOUT,
@@ -82,15 +96,7 @@ async function fetchSupabase(): Promise<TelemetryVenture[] | null> {
     if (!res) return null;
     const rows = (await res.json()) as any[];
     if (!Array.isArray(rows) || rows.length === 0) return null;
-    return rows.map((r) => ({
-      id: String(r.id),
-      title: String(r.title ?? r.id),
-      health: Number(r.health ?? 0),
-      projects: Number(r.projects ?? 0),
-      agents: Number(r.agents ?? 0),
-      metricLabel: String(r.metric_label ?? 'METRIC'),
-      metricValue: String(r.metric_value ?? ''),
-    }));
+    return mapTelemetryRows(rows);
   } catch {
     return null;
   }
