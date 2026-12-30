@@ -64,10 +64,13 @@ jobs:
           case "$KEY" in
             *publishable*|*anon*) : ;;
             *)
-              if [ -n "$ROLE" ] && [ "$ROLE" != "authenticated" ]; then
+              if [ "$ROLE" = "authenticated" ]; then
+                : # opaque key or JWT with authenticated role: normal publishable key
+              elif [ -n "$ROLE" ]; then
                 echo "Refusing to deploy: unexpected key role='$ROLE'"; exit 1
+              else
+                echo "Warning: key has no publishable/anon marker and no JWT role claim; relying on RLS alone" >&2
               fi
-              echo "Warning: key has no publishable/anon marker and no JWT role claim; relying on RLS alone" >&2
               ;;
           esac
           if [ "$ROLE" = "service_role" ] || [ "$ROLE" = "service" ]; then
