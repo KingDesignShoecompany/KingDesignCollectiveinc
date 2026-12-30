@@ -5,10 +5,12 @@ Status: **hold point.** Not merged to `main`, not deployed, no Actions secrets a
 
 ## State
 - Branch: `feature/kdci-m2-integrations`
-- HEAD: `f5083e6` (fast-forward target for `main`)
-- Commits ahead of `main` (`7a321c5`): **10** (`a19981b` … `f5083e6`)
-- This file has been corrected twice: `cd0e43c` introduced it, `f5083e6`
-  corrected the stale HEAD/ahead count. Code tip is `92a84c3`.
+- Branch tip: `1f1da49` at time of writing
+- Commits ahead of `main` (`7a321c5`): 11
+- Code tip (CI work): `92a84c3`. Subsequent commits (`cd0e43c`,
+  `f5083e6`, `1f1da49`) are docs-only corrections to this file.
+- The FF target is whatever `git rev-parse HEAD` returns at ship time; the
+  notes cannot pin it without updating itself on every commit.
 - Working tree: clean. Secrets: none configured yet.
 
 ## Preflight nuance (verified)
