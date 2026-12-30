@@ -5,8 +5,9 @@ Status: **hold point.** Not merged to `main`, not deployed, no Actions secrets a
 
 ## State
 - Branch: `feature/kdci-m2-integrations`
-- HEAD: `92a84c3` (fast-forward target for `main`)
-- Commits ahead of `main` (`7a321c5`): **8** (`a19981b` … `92a84c3`)
+- HEAD: `cd0e43c` (fast-forward target for `main`)
+- Commits ahead of `main` (`7a321c5`): **9** (`a19981b` … `cd0e43c`)
+- Docs commit `cd0e43c` adds this file only; code tip is `92a84c3`.
 - Working tree: clean. Secrets: none configured yet.
 
 ## Preflight nuance (verified)
@@ -44,5 +45,8 @@ Live check (executed preflight logic, 5 inputs):
 1. Add Actions secrets: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (and `SUPABASE_TABLE`
    only if overriding `venture_dashboard_metrics`).
 2. Re-confirm RLS (SELECT restricted to `is_published = true`, anon write 401).
-3. Fast-forward `main` to `92a84c3`, push once, watch for `Preflight OK:
+3. Fast-forward `main` to `cd0e43c` (the current tip; the notes file is part
+   of that commit, so FF includes it), push once, watch for `Preflight OK:
    table=... role=...` before the static export / gh-pages moving off `afca6b0`.
+   If you want code-only history, target `92a84c3` instead and keep this note
+   on the branch.
