@@ -47,15 +47,31 @@ jobs:
           set -euo pipefail
           # Diagnostic: reveal why the scheme guard fired, without printing the key.
           echo "Supabase URL length: ${#NEXT_PUBLIC_SUPABASE_URL}; scheme prefix: ${NEXT_PUBLIC_SUPABASE_URL:0:8}"
-          if [ "${NEXT_PUBLIC_SUPABASE_URL:0:8}" != "https://x" ]; then
-            echo "NOTE: URL is not https://x* - check for a pasted scheme, quotes, or a trailing comment."
+          # Reject the single most common paste error: https:/ with one slash,
+          # or any value that is implausibly long (trailing junk/comment).
+          case "$NEXT_PUBLIC_SUPABASE_URL" in
+            "") echo "Refusing to deploy: SUPABASE_URL is empty."; exit 1 ;;
+            https://*) ;;
+            https:/?*)
+              echo "Refusing to deploy: SUPABASE_URL is missing a slash (https:/ not https://)."
+              echo "Re-enter the secret as exactly: https://<project-ref>.supabase.co"
+              exit 1 ;;
+            *)
+              echo "Refusing to deploy: SUPABASE_URL does not start with https://."
+              exit 1 ;;
+          esac
+          if [ "${#NEXT_PUBLIC_SUPABASE_URL}" -gt 60 ]; then
+            echo "Refusing to deploy: SUPABASE_URL is ${#NEXT_PUBLIC_SUPABASE_URL} chars (max 60)."
+            echo "It likely carries trailing whitespace, quotes, or a comment. Re-enter it clean."
+            exit 1
+          fi
+          if [ "${#NEXT_PUBLIC_SUPABASE_URL}" -gt 60 ]; then
+            echo "Refusing to deploy: SUPABASE_URL is ${#NEXT_PUBLIC_SUPABASE_URL} chars (max 60)."
+            echo "It likely carries trailing whitespace, quotes, or a comment. Re-enter it clean."
+            exit 1
           fi
           : "${NEXT_PUBLIC_SUPABASE_URL:?SUPABASE_URL secret missing - site would ship as FALLBACK}"
           : "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?SUPABASE_ANON_KEY secret missing}"
-          case "$NEXT_PUBLIC_SUPABASE_URL" in
-            https://*) ;;
-            *) echo "SUPABASE_URL must start with https://"; exit 1 ;;
-          esac
           # Refuse to deploy if a service_role key was wired in by mistake.
           # New-style keys (sb_*) are opaque, so inspect the string as well as
           # any JWT payload. A key that merely lacks a JWT role claim must not
