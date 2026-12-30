@@ -78,6 +78,31 @@ jobs:
           fi
           echo "Preflight OK: table=$NEXT_PUBLIC_SUPABASE_TABLE role=${ROLE:-unknown}"
 
+      - name: Smoke Supabase reachability
+        working-directory: kdc-next
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_TABLE: ${{ secrets.SUPABASE_TABLE || 'venture_dashboard_metrics' }}
+        run: |
+          set -euo pipefail
+          # Read-only probe: proves the URL and key are a working pair, not just
+          # the right shapes. 200 = table reachable and key accepted.
+          # 401/403 = key rejected or no grant on the table; 000 = unreachable.
+          body=$(mktemp)
+          code=$(curl -s -o "$body" -w '%{http_code}' --max-time 20 --connect-timeout 10 \
+            -H "apikey: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}" \
+            -H "Authorization: Bearer ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}" \
+            "${NEXT_PUBLIC_SUPABASE_URL}/rest/v1/${NEXT_PUBLIC_SUPABASE_TABLE}?select=slug&limit=1") || code="000"
+          code=${code:-000}
+          rm -f "$body"
+          echo "Supabase probe: HTTP ${code} for table ${NEXT_PUBLIC_SUPABASE_TABLE}"
+          if [ "$code" != "200" ]; then
+            echo "Refusing to deploy: Supabase unreachable or key rejected (HTTP ${code})."
+            echo "Check SUPABASE_URL matches the project and SUPABASE_ANON_KEY is the publishable key."
+            exit 1
+          fi
+
       - name: Build static export
         working-directory: kdc-next
         env:
