@@ -8,6 +8,9 @@ on:
     branches: [main]
     paths:
       - 'kdc-next/**'
+      - 'kdc-next/next.config.*'
+      - 'kdc-next/package.json'
+      - 'kdc-next/package-lock.json'
       - '.github/workflows/deploy-kdc-app.yml'
   workflow_dispatch:
 
@@ -34,8 +37,33 @@ jobs:
         working-directory: kdc-next
         run: npm ci || npm install
 
+      - name: Preflight Supabase config
+        working-directory: kdc-next
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_TABLE: ${{ secrets.SUPABASE_TABLE || 'venture_dashboard_metrics' }}
+        run: |
+          set -euo pipefail
+          : "${NEXT_PUBLIC_SUPABASE_URL:?SUPABASE_URL secret missing - site would ship as FALLBACK}"
+          : "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?SUPABASE_ANON_KEY secret missing}"
+          case "$NEXT_PUBLIC_SUPABASE_URL" in
+            https://*) ;;
+            *) echo "SUPABASE_URL must start with https://"; exit 1 ;;
+          esac
+          # Refuse to deploy if a service_role key was wired in by mistake.
+          ROLE=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" | cut -d. -f2 | python3 -c "import sys,base64,json;s=sys.stdin.read().strip();s+='='*(-len(s)%4);print(json.loads(base64.urlsafe_b64decode(s)).get('role',''))" 2>/dev/null || true)
+          if [ "$ROLE" = "service_role" ] || [ "$ROLE" = "service" ]; then
+            echo "Refusing to deploy: key is service_role, not a publishable key"; exit 1
+          fi
+          echo "Preflight OK: table=$NEXT_PUBLIC_SUPABASE_TABLE role=${ROLE:-unknown}"
+
       - name: Build static export
         working-directory: kdc-next
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_TABLE: ${{ secrets.SUPABASE_TABLE || 'venture_dashboard_metrics' }}
         run: npm run build
 
       - name: Disable Jekyll processing
