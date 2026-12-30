@@ -5,13 +5,18 @@ Status: **hold point.** Not merged to `main`, not deployed, no Actions secrets a
 
 ## State
 - Branch: `feature/kdci-m2-integrations`
-- Branch tip: `1f1da49` at time of writing
-- Commits ahead of `main` (`7a321c5`): 11
-- Code tip (CI work): `92a84c3`. Subsequent commits (`cd0e43c`,
-  `f5083e6`, `1f1da49`) are docs-only corrections to this file.
+- Branch tip: `1f1da49` at time of writing (see git log for the current
+  tip - this file has been edited since, so its own commit is newer).
+- Commits ahead of `main` (`7a321c5`): 11 at time of writing; later commits
+  are docs-only corrections and one CI addition (`ef316f4`, Supabase
+  reachability smoke step).
+- Code tip (CI work): `92a84c3`. Later commits (`cd0e43c`, `f5083e6`,
+  `1f1da49`) are docs-only corrections; `ef316f4` adds the reachability
+  smoke step to the workflow.
 - The FF target is whatever `git rev-parse HEAD` returns at ship time; the
-  notes cannot pin it without updating itself on every commit.
-- Working tree: clean. Secrets: none configured yet.
+  notes cannot pin it without updating themselves on every commit.
+- Secrets were added by the owner after this file was last edited; verify
+  with `gh secret list` rather than trusting this note.
 
 ## Preflight nuance (verified)
 Opaque keys carrying a `publishable` or `anon` marker pass silently (exit 0,
