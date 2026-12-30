@@ -41,6 +41,7 @@ describe('no privileged public URLs in the browser telemetry hook (M2 security)'
     expect(src).not.toContain('fetchN8n');
     expect(src).not.toContain('fetchOsSummary');
     // Supabase is the allowed public source
-    expect(src).toContain('NEXT_PUBLIC_KDCI_SUPABASE_URL');
+    expect(src).toContain('NEXT_PUBLIC_SUPABASE_URL');
+    expect(src).toContain('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
   });
 });

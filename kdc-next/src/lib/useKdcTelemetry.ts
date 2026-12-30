@@ -68,9 +68,9 @@ function buildFallback(): TelemetryPayload {
 }
 
 async function fetchSupabase(): Promise<TelemetryVenture[] | null> {
-  const url = process.env.NEXT_PUBLIC_KDCI_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_KDCI_SUPABASE_ANON_KEY;
-  const table = process.env.NEXT_PUBLIC_KDCI_SUPABASE_TABLE || 'venture_telemetry';
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const table = process.env.NEXT_PUBLIC_SUPABASE_TABLE || 'venture_dashboard_metrics';
   if (!url || !key) return null;
   try {
     const res = await withTimeout(
