@@ -45,6 +45,11 @@ jobs:
           NEXT_PUBLIC_SUPABASE_TABLE: ${{ secrets.SUPABASE_TABLE || 'venture_dashboard_metrics' }}
         run: |
           set -euo pipefail
+          # Diagnostic: reveal why the scheme guard fired, without printing the key.
+          echo "Supabase URL length: ${#NEXT_PUBLIC_SUPABASE_URL}; scheme prefix: ${NEXT_PUBLIC_SUPABASE_URL:0:8}"
+          if [ "${NEXT_PUBLIC_SUPABASE_URL:0:8}" != "https://x" ]; then
+            echo "NOTE: URL is not https://x* - check for a pasted scheme, quotes, or a trailing comment."
+          fi
           : "${NEXT_PUBLIC_SUPABASE_URL:?SUPABASE_URL secret missing - site would ship as FALLBACK}"
           : "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?SUPABASE_ANON_KEY secret missing}"
           case "$NEXT_PUBLIC_SUPABASE_URL" in
