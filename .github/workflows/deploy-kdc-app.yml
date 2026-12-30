@@ -52,7 +52,24 @@ jobs:
             *) echo "SUPABASE_URL must start with https://"; exit 1 ;;
           esac
           # Refuse to deploy if a service_role key was wired in by mistake.
-          ROLE=$(printf '%s' "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" | cut -d. -f2 | python3 -c "import sys,base64,json;s=sys.stdin.read().strip();s+='='*(-len(s)%4);print(json.loads(base64.urlsafe_b64decode(s)).get('role',''))" 2>/dev/null || true)
+          # New-style keys (sb_*) are opaque, so inspect the string as well as
+          # any JWT payload. A key that merely lacks a JWT role claim must not
+          # silently pass as safe.
+          KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          ROLE=$(printf '%s' "$KEY" | cut -d. -f2 | python3 -c "import sys,base64,json;s=sys.stdin.read().strip();s+='='*(-len(s)%4);print(json.loads(base64.urlsafe_b64decode(s)).get('role',''))" 2>/dev/null || true)
+          case "$KEY" in
+            *service_role*|*service_*|*secret_key*|*sb_secret*)
+              echo "Refusing to deploy: key looks like a privileged service key"; exit 1 ;;
+          esac
+          case "$KEY" in
+            *publishable*|*anon*) : ;;
+            *)
+              if [ -n "$ROLE" ] && [ "$ROLE" != "authenticated" ]; then
+                echo "Refusing to deploy: unexpected key role='$ROLE'"; exit 1
+              fi
+              echo "Warning: key has no publishable/anon marker and no JWT role claim; relying on RLS alone" >&2
+              ;;
+          esac
           if [ "$ROLE" = "service_role" ] || [ "$ROLE" = "service" ]; then
             echo "Refusing to deploy: key is service_role, not a publishable key"; exit 1
           fi
