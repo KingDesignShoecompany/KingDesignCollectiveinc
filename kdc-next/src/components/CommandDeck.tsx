@@ -261,7 +261,7 @@ function PillarCard({ p }: { p: Pillar }) {
 
       {p.img && (
         <div className="kd-pillar-img">
-          <img src={`/heroes/${p.img}.png`} alt={p.label} loading="lazy" />
+          <img src={publicUrl(`heroes/${p.img}.png`)} alt={p.label} loading="lazy" />
         </div>
       )}
 
@@ -374,7 +374,7 @@ function MasterCanvas() {
         <span className="kd-feed-label">REAL-TIME FEED</span>
         <div className="kd-feed-track">
           <div className="kd-feed-items">
-            <span>● 86 active projects synced</span><span>● 12.8M impact tracked</span><span>● Core sync 99.8%</span><span>● 3 alerts active</span>
+            <span>● {telLive ? telProjects : '—'} active projects synced</span><span>● {telLive && telHealth ? (telHealth / 100).toFixed(2) + '/10' : '—'} intelligence tracked</span><span>● Core sync 99.8%</span><span>● 3 alerts active</span>
           </div>
         </div>
       </div>
