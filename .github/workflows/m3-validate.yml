@@ -1,0 +1,170 @@
+name: m3-validate
+
+# M3 dependency-hygiene validation. Builds the Next 16 static export and runs the
+# full local gate suite. Deliberately has NO deploy job and NO gh-pages write
+# permission: this workflow cannot publish, by construction, not by convention.
+#
+# Triggered only by workflow_dispatch on feature/kdci-m3-next16. It is not
+# triggered by push, so a stray branch push cannot deploy either.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit or branch to validate'
+        required: false
+        default: 'feature/kdci-m3-next16'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m3-validate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: M3 validation (build + gates, no deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || 'feature/kdci-m3-next16' }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: kdc-next/package-lock.json
+
+      - name: Install dependencies (reproducible)
+        working-directory: kdc-next
+        run: npm ci
+
+      - name: Audit - full tree
+        working-directory: kdc-next
+        run: |
+          set -euo pipefail
+          echo "=== npm audit (all deps) ==="
+          npm audit --audit-level=high
+
+      - name: Audit - production dependencies only
+        working-directory: kdc-next
+        run: |
+          set -euo pipefail
+          echo "=== npm audit --omit=dev ==="
+          npm audit --omit=dev --audit-level=high
+
+      - name: Record dependency baseline
+        working-directory: kdc-next
+        run: |
+          set -euo pipefail
+          echo "=== node/npm ==="
+          node --version
+          npm --version
+          echo "=== direct dependencies ==="
+          npm ls --depth=0
+
+      - name: TypeScript
+        working-directory: kdc-next
+        run: npx tsc --noEmit
+
+      - name: Test suite
+        working-directory: kdc-next
+        run: npm test
+
+      - name: Next.js production build (Turbopack, static export)
+        working-directory: kdc-next
+        env:
+          # Build-time config only; no Supabase secrets are needed for a
+          # build-and-inspect gate, and none should be exposed here.
+          NEXT_PUBLIC_SUPABASE_URL: ''
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ''
+          NEXT_PUBLIC_SUPABASE_TABLE: venture_dashboard_metrics
+        run: npm run build
+
+      - name: Static export inspection
+        working-directory: kdc-next
+        run: |
+          set -euo pipefail
+          echo "=== output root ==="
+          test -d out || { echo "FAIL: out/ missing"; exit 1; }
+
+          html=$(find out -name '*.html' | wc -l)
+          echo "html pages: ${html}"
+          # 49 real routes + 404.html
+          if [ "${html}" -ne 50 ]; then
+            echo "FAIL: expected 50 html files (49 routes + 404), got ${html}"
+            exit 1
+          fi
+
+          echo "=== /api/tma must be excluded from a static export ==="
+          if [ -e out/api ]; then
+            echo "FAIL: out/api exists but a static export cannot contain it"
+            exit 1
+          fi
+          echo "OK: no out/api"
+
+          echo "=== basePath prefix present ==="
+          if ! grep -q '/KingDesignCollectiveinc/_next' out/index.html; then
+            echo "FAIL: basePath prefix missing from index.html"
+            exit 1
+          fi
+          echo "OK: basePath prefixed"
+
+          echo "=== all eight venture routes present ==="
+          missing=0
+          for v in ewaste-recycling game-design innovation-hub kids-channel \
+                   quantum-wearables shoe-brand still-alive-arcade travel-index; do
+            if [ ! -f "out/${v}/index.html" ]; then
+              echo "FAIL: missing out/${v}/index.html"
+              missing=1
+            fi
+          done
+          [ "${missing}" -eq 0 ] && echo "OK: all 8 venture routes present"
+
+          echo "=== config route present ==="
+          test -f out/tma/configuration/index.html || { echo "FAIL: /tma/configuration missing"; exit 1; }
+          echo "OK: /tma/configuration present"
+
+      - name: Security artifact inspection
+        working-directory: kdc-next
+        run: |
+          set -euo pipefail
+          echo "=== no service_role or privileged JWT in shipped chunks ==="
+          if grep -rl 'service_role' out/_next/static/chunks 2>/dev/null | grep -q .; then
+            echo "FAIL: service_role marker in client chunks"
+            exit 1
+          fi
+          if grep -rlE 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' out/_next/static/chunks 2>/dev/null | grep -q .; then
+            echo "FAIL: JWT-shaped token in client chunks"
+            exit 1
+          fi
+          echo "OK: no privileged credentials in client bundles"
+
+          echo "=== no source maps published ==="
+          maps=$(find out -name '*.map' | wc -l)
+          echo "source maps: ${maps}"
+          if [ "${maps}" -ne 0 ]; then
+            echo "FAIL: source maps published (leaks source)"
+            exit 1
+          fi
+          echo "OK: no source maps"
+
+          echo "=== no privileged OS/Telegram endpoints in client chunks ==="
+          if grep -rlE '127\.0\.0\.1:8090|:5678' out/_next/static/chunks 2>/dev/null | grep -q .; then
+            echo "FAIL: internal endpoint reachable from client bundle"
+            exit 1
+          fi
+          echo "OK: no internal endpoints in client bundle"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "=== M3 validation complete ==="
+          echo "ref: ${{ inputs.ref || 'feature/kdci-m3-next16' }}"
+          echo "deploy job: none (by design)"
+          echo "gh-pages untouched: yes (permissions: contents: read)"
