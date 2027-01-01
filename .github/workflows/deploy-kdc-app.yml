@@ -19,6 +19,12 @@ permissions:
 
 jobs:
   build-and-deploy:
+    # Production guard: this job both builds and publishes to gh-pages, so it is
+    # allowed to run only on main. A workflow_dispatch against any other branch
+    # (e.g. a feature branch) is skipped entirely -- no build, no publish.
+    # workflow_dispatch remains available for legitimate production deploys,
+    # which are always targeted at refs/heads/main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
