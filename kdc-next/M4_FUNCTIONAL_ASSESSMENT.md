@@ -319,4 +319,56 @@ Checks:
 - Headless Chromium against the app-mode export: canvas mounts (480x640); Play button present; click Play -> button flips to Restart (running); ArrowRight accepted; no page errors.
 - Full vitest sanity: 120 passed, status 0.
 
-Note: two script-only false-fails were encountered and fixed during verification — (a) invoking .bin shims via spawnSync returns status null under MSYS (use node <pkg>/<entry> instead), and (b) vitest 5 summary formatting (whitespace/format) made naive regexes fail while tests passed; checks now key on exit status + normalized output. These were harness issues, not code regressions.
+Note: two script-only false-fails were encountered and fixed during verification — (a) invoking .bin shims via spawnSync returns status null under MSYS (use node <pkg>/<entry> instead), and (b) vitest 5 summary formatting (whitespace/format) made naive regexes fail while tests passed; checks now key on exit status + normalized output.
+
+---
+
+# Addendum 5 — M4.2 Arcade Integration + Regression Tests (feature/kdci-m4-still-alive)
+
+Status: IMPLEMENTED + verified locally (ad-hoc, not suite-green). NOT merged/deployed. Production M3 unchanged (63588e9 / gh-pages 9a40daac).
+Branch: feature/kdci-m4-still-alive. HEAD after M4.2 commit: 5dc5f84 (3 ahead of main).
+
+## What M4.2 changed
+- Extracted catalog data + filtering into src/lib/arcadeCatalog.ts (DOM-free, unit-tested):
+  - ArcadeEntry{type, id, title, category, subtitle, href, playable, meta, keywords, detail}
+  - DODGE_COLLECT entry (playable, href=/gaming/still-alive-arcade/play/)
+  - ARCADE_ENTRIES (all 21 across retro/browser/mobile/ar/kids), CATEGORIES, CATEGORY_LABELS
+  - filterCatalog(entries, {category, query}) — pure, deterministic; multi-term AND; case-insensitive; category+query combos; no-match -> [].
+- Refactored src/app/still-alive-arcade/page.tsx to use the helper:
+  - Search input and category chips/buttons now FUNCTIONAL (were stubs: onClick={()=>{}} / unused q).
+  - Single filterable grid driven by filterCatalog; shows count + active category/query; empty state.
+  - Clear "Play now →" action on the playable card and each playable row; "Playable" badge.
+  - Fixed nested-anchor issue (Submit a Game: Link><a> -> Link with class) and hero-card link pattern (no anchor wrapping).
+  - Kept: header/featured-free (catalog now unified), community rankings, developer hub, achievements, submit link.
+- Note: FEATURED spotlight strip was removed in favor of the unified filtered catalog (the playable title now lives in the grid + hero card). If the featured strip must return, it can be re-added as a separate non-filtering block.
+
+## Tests added
+- src/lib/arcadeCatalog.test.ts (13): data integrity (playable entry/route, unique ids, valid categories, all categories present), filterCatalog (all/category/other-category-excluded/title case-insensitive/trimmed/multi-term AND/playable keyword/category+query/no-match/empty-category/labels).
+- src/app/still-alive-arcade/page.test.tsx (5, createRoot+act pattern): renders playable title + Play Now link to play route; search "pac-man" shows Pac-Man hides Krunker; "Kids Arcade" chip filters (Story Circle yes, Pac-Man no); reset to All restores full catalog.
+
+## Verification (ad-hoc; not suite-green)
+Fresh temp script (hermes-verify-m42, Temp, auto-cleaned) against committed 5dc5f84 — 14/14 PASS, 0 failures:
+- tsc clean; full vitest 138 passed (status 0); app-mode build exit 0; play + catalog routes exported; no /api leak.
+- Live (headless Chromium on app-mode export): catalog has Play Now link -> /gaming/still-alive-arcade/play/; search "pac-man" shows Pac-Man/hides Krunker; "Kids Arcade" filters to the 4 kids titles; play route renders canvas; Play->Restart starts; nav back to catalog renders 21 rows; no app-level console/page errors.
+- Harness note: the ad-hoc static server does not implement Next RSC prefetch (?_rsc= .txt) which 404s; those were excluded as harness noise, NOT app errors (verified the 10 non-200s are all ?_rsc= prefetch manifests, page/render/filter/play all succeed).
+- No new dependencies (package.json/package-lock unchanged vs main).
+
+## Acceptance coverage (M4.2 requirements)
+- Integrate playable into catalog: yes (hero card + grid row + Play Now links).
+- Clear Play Now action: yes (hero + row).
+- Preserve search + category filters: yes — now functional (were stubs), tested.
+- Arcade<->gameplay navigation: yes (Back to Arcade on play; catalog reachable).
+- Keyboard/touch controls: keyboard verified (M4.1); touch wired (M4.1) — physical-device touch check still pending (per standing rule, not closed on emulator only).
+- Scoring/collision/game-over/restart: covered by 9 core unit tests (M4.1).
+- Local high-score persistence: covered by core tests (load/save/invalid).
+- Mobile layouts: CSS-responsive canvas + responsive grid; physical-mobile check pending (not emulator-only).
+- No venture route regressions: full suite 138/138 + app-mode build clean; venture pages still export (spot-checked build).
+
+## Known limits / next
+- Touch physical-device and mobile real-device verification pending (deliberately not closed on sandbox evidence).
+- Featured spotlight strip removed in favor of unified catalog (decision made; easy to re-add).
+- High score remains localStorage; backend/scores + leaderboard live data later (M4.4 scope).
+- Aura Champions 3v3 = M4.3, not started; catalog + identity preserved.
+
+## Authorization boundaries
+No merge into main, no deploy, no M3 security config changes, no unrelated features. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
