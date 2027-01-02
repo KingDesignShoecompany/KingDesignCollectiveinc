@@ -501,3 +501,41 @@ The ad-hoc static server does not implement Next.js App Router RSC prefetch (GET
 
 ## Authorization boundaries
 Read-only verification + temp harnesses + documentation only. No merge, no deploy, no dependency upgrades, no unrelated app changes, no Supabase schema/policy modifications. M3 production unchanged (63588e9 / gh-pages 9a40daac).
+
+---
+
+# Addendum 9 — M4 Controlled Merge + Live Production Verification (feature/kdci-m4-still-alive)
+
+Sequence executed per the user's authorized promotion sequence. Result: MERGED, DEPLOYED (workflow success), LIVE verification 24/24 PASS. M4 is functionally live; formal sign-off pending the user's own live-origin confirmation (see Final decision).
+
+## Pre-merge integrity (the 486ec4b vs d9c54c3 question)
+- Committed d9c54c3 contains ONLY the verification record: `git diff --stat 486ec4b..d9c54c3` = `M4_FUNCTIONAL_ASSESSMENT.md` (30 insertions, 1 deletion). NO application code changed since the verified candidate.
+- Confirmed: local main == origin/main == 63588e9 before merge; feature branch app code == 486ec4b (docs-only since); no dependency/workflow/supabase changes in main..HEAD (package.json/lock, .github/workflows/, supabase/ all empty diff); full changed-file list = expected M4 gaming files only; untracked M3_SQL_PROVENANCE_RECONCILIATION.md preserved.
+
+## Merge (no force-push)
+- Fast-forwarded local main to feature tip d9c54c3 (main was an ancestor; clean ff), then `git push origin main` (63588e9..d9c54c3). main == feature tip == d9c54c3.
+- Merge SHA (main): d9c54c3d324295eb1a4a463d27fcddb71776664c.
+
+## Deployment
+- Existing workflow deploy-kdc-app.yml (on push to main, paths kdc-next/**) triggered run #44.
+- Run #44: conclusion SUCCESS, headBranch main, headSha d9c54c3d324295eb1a4a463d27fcddb71776664c, started 2027-01-02T03:56:29Z, updated 03:57:06Z.
+- Deployed artifact: gh-pages orphan branch tip e894bb0e05cacf55771c15ef48c2a600f2b11ac5 (force_orphan; content = built out/ from d9c54c3).
+- Workflow succeeded; deployment references merged commit d9c54c3; expected gaming routes + existing venture routes present in build; no server-only API routes in static export.
+
+## Live-origin production verification (ad-hoc, against https://kingdesignshoecompany.github.io/KingDesignCollectiveinc)
+24/24 PASS, 0 failures (desktop 1280x800 + mobile 390x844):
+- Dashboard loads (Gaming Division); images load (naturalWidth>0); LIVE telemetry indicator present; exposes Still Alive play link.
+- Desktop: arcade->play canvas renders; Still Alive starts (Play->Restart); keyboard ArrowRight/Left accepted (no crash); back to dashboard works; no app-level errors.
+- Aura (desktop): battle setup renders; start (to act); Attack logs "attacks ... for N damage"; Defend accepted; Restart resets Round 1; no app-level errors.
+- Mobile (390x844, touch): dashboard playable links; play canvas renders; Still Alive starts (touch/click); tap no crash; back to dashboard works; battle setup renders; battle starts; no app-level errors.
+- (The earlier ERR_CONNECTION_RESET on the first live attempt was a transient Playwright/network blip; curl confirmed origin 200, and the retry with domcontentloaded passed all checks.)
+
+## Known limitations (documented, non-blocking, still labeled)
+- Physical-device testing not done (Chromium only). One playable Still Alive title. No Aura opponent AI. Multiplayer/AR/NFC/cloud/payment future work. RSC-prefetch 404s = ad-hoc test-server limitation, not app failures (not present on the real GitHub Pages origin which serves the real Next runtime/RSC).
+
+## Final decision / status
+- M4 release candidate: MERGED to main (d9c54c3) and DEPLOYED to production (workflow #44 success, gh-pages e894bb0), LIVE-origin verification 24/24 PASS.
+- M3 remains the prior baseline; M4 production is now live. M4 formal sign-off is the user's call after their own live confirmation — this report is Hermes's observed results, not independently reproduced by the user.
+
+## Authorization boundaries (this step)
+Authorized: controlled merge (no force-push), deploy via existing workflow, live-origin verification, documentation. Not done: force-push, dependency upgrades, unrelated app changes, Supabase schema/policy changes.
