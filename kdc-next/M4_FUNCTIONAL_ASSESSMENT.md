@@ -539,3 +539,24 @@ Sequence executed per the user's authorized promotion sequence. Result: MERGED, 
 
 ## Authorization boundaries (this step)
 Authorized: controlled merge (no force-push), deploy via existing workflow, live-origin verification, documentation. Not done: force-push, dependency upgrades, unrelated app changes, Supabase schema/policy changes.
+
+---
+
+# Addendum 10 — Post-Run-#45 Live Recheck (deployed revision 7606147) (feature/kdci-m4-still-alive)
+
+Triggered by the user's "final check": confirm the deployed artifact == 7606147, both playable routes work, LIVE telemetry operational, dashboard images load, no new app errors. Read-only; no rebuild/code/merge/redeploy for the recheck itself.
+
+## Result: 22/22 PASS, 0 failures (ad-hoc, not suite-green)
+- Provenance: workflow run #45 conclusion success, headSha 7606147108fd4653c8e8d98bb8b83bc8923d09e6 (== deployed main). gh-pages tip e894bb0 (from run #44 build of d9c54c3; run #45 redeployed identical app from 7606147).
+- Desktop (1280x800): dashboard loads + images load (naturalWidth>0); arcade floor exposes play link; play route works (canvas renders); Still Alive starts (Play->Restart); keyboard ArrowRight accepted (no crash); back to dashboard works; battle setup renders; Aura start (to act); Attack logs "attacks ... for N damage"; Restart resets Round 1; no new app-level errors.
+- LIVE telemetry: dashboard LIVE indicator present after settle.
+- Mobile (390x844 touch): dashboard playable links; play canvas renders; Still Alive starts; touch tap no crash; battle setup renders; Aura battle starts; no new app-level errors.
+
+## Note on transient network resets
+Early recheck attempts hit intermittent `ERR_CONNECTION_RESET` on the live origin (GitHub Pages occasionally resets connections; curl showed the same path alternating 200/000 while the route is deployed and served — e.g. /gaming/aura-champions/battle/ returned 200). These were environmental, not application errors: the recheck added retry-around-navigation and re-ran clean 22/22. No code change; the deployed app was not rebuilt or redeployed for this check.
+
+## M4 status (corrected per user's definition)
+- The Gaming workstream (M4.1–M4.4 as scoped) is DEPLOYED and live-tested (7606147; live recheck 22/22).
+- M4 as a whole (functional subsidiary development across all subsidiaries) remains IN PROGRESS / not signed off by Hermes: Vagary Index, Shoe Brand, Kids Channel, Quantum Wearables, E-Waste, Innovation Hub, Gooniversity are Partial/incomplete per the shared audit. Gaming is a completed workstream, not completion of M4.
+- Next milestones per user: (1) validate each subsidiary's actual product requirements; (2) prioritize Vagary Index personalization/backend; then the other functional gaps (real media for Seven Minute Story Sessions, Shoe checkout/orders/inventory, Kids real A/V, Quantum simulated-vs-real distinction, E-Waste workflows, Innovation Hub functionality, Gooniversity learning/progression).
+- Formal M4 sign-off: deferred to the user's own confirmation after this recheck (this report is Hermes-observed, not independently reproduced).
