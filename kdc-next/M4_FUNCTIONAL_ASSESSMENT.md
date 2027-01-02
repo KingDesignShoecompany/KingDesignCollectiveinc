@@ -560,3 +560,16 @@ Early recheck attempts hit intermittent `ERR_CONNECTION_RESET` on the live origi
 - M4 as a whole (functional subsidiary development across all subsidiaries) remains IN PROGRESS / not signed off by Hermes: Vagary Index, Shoe Brand, Kids Channel, Quantum Wearables, E-Waste, Innovation Hub, Gooniversity are Partial/incomplete per the shared audit. Gaming is a completed workstream, not completion of M4.
 - Next milestones per user: (1) validate each subsidiary's actual product requirements; (2) prioritize Vagary Index personalization/backend; then the other functional gaps (real media for Seven Minute Story Sessions, Shoe checkout/orders/inventory, Kids real A/V, Quantum simulated-vs-real distinction, E-Waste workflows, Innovation Hub functionality, Gooniversity learning/progression).
 - Formal M4 sign-off: deferred to the user's own confirmation after this recheck (this report is Hermes-observed, not independently reproduced).
+
+---
+
+# Addendum 11 — Hydration-Mismatch Fix + Live Recheck (deployed 9e8c6d2)
+
+The post-#45 recheck surfaced a real, reproducible defect that the broad recheck had not isolated: React hydration error #418 on /gaming/ (the dashboard) and /quantum-wearables/ in the static build (6/6 and 3/6 fresh loads respectively), while the two playable routes and sibling pages were clean. Root causes found and fixed:
+- /gaming/ (src/app/gaming/page.tsx): three <Link> elements wrapped a nested <a> child (CTA, "View All Tournaments", "Full Leaderboards"). Next 16 requires <Link> not to contain an <a>; this produced the #418 (dev surfaced it as "Invalid <Link> with <a> child"). Fixed by converting the in-card CTA to a <span> and the two standalone links to <Link className="btn-gold">text</Link> (no inner <a>).
+- /quantum-wearables/ (src/app/quantum-wearables/page.tsx): SensorGrid rendered {new Date().toLocaleTimeString()} during render, so the server HTML had a build-time time and the client first render a different time -> #418. Fixed by gating the timestamp behind a mounted flag (server/first-client render "--:--:--", then live time).
+
+Fix commit: 9e8c6d2 (main), deployed via workflow #47 (success). Built-output verification: /gaming/, /quantum-wearables/, /still-alive-arcade/ each 0/3 hydration/link errors (were 6/6 and 3/6 before). Full Vitest 166/166, tsc clean.
+Live recheck after deploy (#47): 14/14 PASS — /gaming/ and /quantum-wearables/ no hydration/link errors and render content; Still Alive play canvas + starts; Aura battle setup/start/Attack log; dashboard images load; LIVE telemetry indicator present; no app-level errors.
+Note: the earlier broad post-#45 recheck reported 22/22 including "no app errors" but did not isolate /gaming//quantum-wearables/ hydration; this addendum corrects that record. The two playable routes were never affected.
+M4 Gaming workstream: deployed at 9e8c6d2, live-verified clean of #418. M4 as a whole still IN PROGRESS per the corrected definition (only Gaming implemented; other subsidiaries Partial).
