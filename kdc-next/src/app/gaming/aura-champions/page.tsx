@@ -46,6 +46,11 @@ export default function AuraChampionsPage() {
       />
 
       <PageFrame title="Aura Champions" subtitle="Elemental deck UI in holographic frames" badge="12.5K Players">
+        <div style={{ marginBottom: 12 }}>
+          <Link href="/gaming/" style={{ color: 'var(--muted, #5b6470)', textDecoration: 'none' }}>
+            ← Gaming dashboard
+          </Link>
+        </div>
         <SectionHeader
           title="Card Database"
           subtitle="Search the arena deck"

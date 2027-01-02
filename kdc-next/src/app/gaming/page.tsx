@@ -13,23 +13,31 @@ const cardStyle = { textDecoration: 'none', color: 'inherit' };
 
 const GAMES = [
   {
-    href: '/gaming/aura-champions',
+    href: '/gaming/aura-champions/battle/',
     icon: '🎮',
-    badge: 'Active',
+    badge: 'Playable · prototype',
     title: 'Aura Champions',
-    subtitle: 'Arcane AR card-battler',
-    meta: 'Trinity convergence · NFC tap-in · 12.5K players',
-    cta: 'Enter Arena',
+    subtitle: '3v3 turn-based battle (browser prototype)',
+    meta: 'Build two teams of 3; initiative by ATK; attack/defend; HP; victory/defeat.',
+    cta: 'Play 3v3 →',
+    note: 'Catalog + AR/NFC identity preserved. Multiplayer, NFC scanning, and AR are NOT operational in this build.',
   },
   {
-    href: '/gaming/still-alive-arcade',
+    href: '/gaming/still-alive-arcade/play/',
     icon: '🎰',
-    badge: 'Now Live',
+    badge: 'Playable',
     title: 'Still Alive Arcade',
-    subtitle: 'Digital entertainment floor',
-    meta: 'Game 1 · Game 2 · Game 3 · Future',
-    cta: 'Browse Games',
+    subtitle: 'Dodge & Collect (browser playable)',
+    meta: 'Avoid obstacles, collect coins, chase your best local score.',
+    cta: 'Play Dodge & Collect →',
+    note: 'One playable title so far. The broader directory (retro/browser/mobile/AR/kids) is catalog-only.',
   },
+];
+
+// Catalog-only (not playable in-browser) quick links — labeled honestly.
+const CATALOG_ONLY = [
+  { href: '/gaming/aura-champions', icon: '🃏', title: 'Aura Champions — Card Catalog', meta: 'Browse the card database (catalog only).' },
+  { href: '/gaming/still-alive-arcade', icon: '🕹️', title: 'Still Alive Arcade — Arcade Floor', meta: 'Highlights + full directory (catalog only).' },
 ];
 
 const TOURNAMENTS = [
@@ -71,6 +79,7 @@ export default function GamingDivisionPage() {
                 </span>
                 <div className="glass-card-meta">{g.subtitle}</div>
                 <div className="glass-card-note">{g.meta}</div>
+                {g.note && <div className="glass-card-note" style={{ fontSize: 12, opacity: 0.85 }}>{g.note}</div>}
                 <div className="glass-card-actions">
                   <a className="btn-gold">{g.cta}</a>
                 </div>
@@ -79,9 +88,23 @@ export default function GamingDivisionPage() {
           ))}
         </div>
 
+        {/* Catalog-only links — clearly not playable in-browser */}
+        <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', marginBottom: 16 }}>
+          {CATALOG_ONLY.map((c) => (
+            <Link key={c.href} href={c.href} style={cardStyle}>
+              <GlassCard corner="KDCI" hero={c.icon} title={c.title} meta="Catalog only">
+                <div className="glass-card-meta">{c.meta}</div>
+                <div className="glass-card-actions">
+                  <span className="btn-std">Open catalog →</span>
+                </div>
+              </GlassCard>
+            </Link>
+          ))}
+        </div>
+
         <div className="panel-row">
           <div className="glass-card" style={{ padding: 18 }}>
-            <h4 className="panel-title">Active Tournaments</h4>
+            <h4 className="panel-title">Active Tournaments <span className="badge badge-std">Static showcase</span></h4>
             <div className="tourney-table">
               {TOURNAMENTS.map((t) => (
                 <div className="tourney-row" key={t.id}>
@@ -92,13 +115,14 @@ export default function GamingDivisionPage() {
                 </div>
               ))}
             </div>
+            <div className="panel-sub">Illustrative schedule — not live bracket data.</div>
             <Link href="/gaming/tournaments" style={cardStyle}>
               <a className="btn-gold">View All Tournaments</a>
             </Link>
           </div>
 
           <div className="glass-card" style={{ padding: 18 }}>
-            <h4 className="panel-title">Leaderboards</h4>
+            <h4 className="panel-title">Leaderboards <span className="badge badge-std">Static demo</span></h4>
             <div className="tourney-table">
               {LEADERBOARD.slice(0, 10).map((r) => (
                 <div className="tourney-row" key={r.rank}>
@@ -109,6 +133,7 @@ export default function GamingDivisionPage() {
                 </div>
               ))}
             </div>
+            <div className="panel-sub">Sample/demo scores — not live player data.</div>
             <Link href="/gaming/leaderboards" style={cardStyle}>
               <a className="btn-gold">Full Leaderboards</a>
             </Link>

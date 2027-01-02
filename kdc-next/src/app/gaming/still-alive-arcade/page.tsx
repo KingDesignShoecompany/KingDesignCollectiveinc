@@ -43,6 +43,18 @@ export default function GamingStillAliveArcadePage() {
         subtitle="Games never die. They evolve."
         badge="Gaming Division"
       >
+        {/* Playable entry (M4.4) — the one playable browser title */}
+        <div className="glass-card" style={{ padding: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '2rem' }}>🎯</span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ fontWeight: 700, fontSize: 18 }}>Dodge &amp; Collect — playable</div>
+            <div className="glass-card-meta" style={{ margin: 0 }}>
+              First playable Still Alive Arcade title. Keyboard or touch. (Catalog-only titles below are not playable in-browser.)
+            </div>
+          </div>
+          <Link href="/gaming/still-alive-arcade/play/" className="btn-gold">Play now →</Link>
+        </div>
+
         <SectionHeader
           title="Arcade Floor"
           subtitle="A subset of the full Still Alive Arcade directory, presented within KDCI Gaming."
@@ -55,7 +67,7 @@ export default function GamingStillAliveArcadePage() {
               href="/still-alive-arcade/"
               style={cardStyle}
             >
-              <GlassCard corner="KDCI" title={h.title} meta="Arcade">
+              <GlassCard corner="KDCI" title={h.title} meta="Catalog">
                 <div className="glass-card-meta">{h.meta}</div>
                 <div className="glass-card-actions">
                   <span className="btn-gold">{h.cta} →</span>
@@ -67,9 +79,12 @@ export default function GamingStillAliveArcadePage() {
 
         <ImpactBar label="Arcade directory" pct={100} value="v1.0" />
 
-        <div style={{ marginTop: 16 }}>
+        <div style={{ marginTop: 16, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <Link className="btn-gold" href="/still-alive-arcade/">
             Open the full Still Alive Arcade directory →
+          </Link>
+          <Link className="btn-std" href="/gaming/">
+            ← Gaming dashboard
           </Link>
         </div>
       </PageFrame>

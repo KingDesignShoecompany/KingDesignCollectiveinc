@@ -58,6 +58,12 @@ export default function StillAliveArcadePage() {
         subtitle="Games never die. They evolve."
         badge="Directory v1.1"
       >
+        <div style={{ marginBottom: 12 }}>
+          <Link href="/gaming/" style={{ color: 'var(--muted, #5b6470)', textDecoration: 'none' }}>
+            ← Gaming dashboard
+          </Link>
+        </div>
+
         {/* Search + category filter chips */}
         <div className="filter-bar">
           <div className="filter-search">
