@@ -147,6 +147,17 @@ export default function StillAliveArcadePage() {
           </div>
         </div>
 
+        {/* Playable now — first playable arcade title (M4.1) */}
+        <div className="card-grid" style={{ marginBottom: 16 }}>
+          <Link href="/gaming/still-alive-arcade/play/" style={cardStyle}>
+            <GlassCard corner="KDCI" hero="🎯" title="Dodge &amp; Collect" meta="Playable — first arcade title" stats={[['Score', 'local best'], ['Controls', '←/→ or drag'], ['Goal', 'survive + collect']]} progress={100}>
+              <div className="glass-card-actions">
+                <span className="btn-gold">Play now →</span>
+              </div>
+            </GlassCard>
+          </Link>
+        </div>
+
         {/* Featured spotlight strip */}
         <div className="card-grid featured-strip">
           {FEATURED.map((f) => (
