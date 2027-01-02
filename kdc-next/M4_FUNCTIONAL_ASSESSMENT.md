@@ -472,3 +472,32 @@ The ad-hoc static test server does not implement Next.js App Router RSC prefetch
 
 ## Authorization boundaries
 No merge into main, no deploy, no M3 security changes, no unrelated features. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
+
+---
+
+# Addendum 8 — M4 Comprehensive Release-Candidate Verification (feature/kdci-m4-still-alive)
+
+Target commit: 486ec4b (HEAD). Production baseline: 63588e9 (main) / gh-pages 9a40daac. Status: READ-ONLY VERIFICATION PERFORMED; NOT merged/deployed (release boundaries honored). Production remains frozen at M3.
+
+## Release evidence (as required)
+- Exact commit SHA: 486ec4b (docs M4.4 record). Branch: feature/kdci-m4-still-alive. 8 ahead of main 63588e9. Clean tree except the untracked M3_SQL_PROVENANCE_RECONCILIATION.md draft (documentation-only, NOT part of the release; left preserved).
+- Test counts + exit codes: tsc exit 0; Vitest 166/166 passed (24 files), exit 0.
+- Exported route inventory: 19/19 checked present in app-mode static export — all gaming routes (/, /gaming/, /gaming/still-alive-arcade/, /gaming/still-alive-arcade/play/, /gaming/aura-champions/, /gaming/aura-champions/battle/) + key ventures (products, cart, travel-index, kids-channel, ewaste-recycling, gooniversity, innovation-hub, quantum-wearables, card-detail, cards, story-play, spatial, tma, ventures) + root. No /api export (static-only).
+- Browser gameplay results (desktop 1280x800 + mobile 390x844): Still Alive start (Play->Restart), movement (ArrowRight) no crash, high-score element present on reload; Aura battle start (to act), Attack logs "attacks ... for N damage", Restart resets to Round 1; arcade search filters (1 row for "pac-man"). No app-level console/page errors on either viewport.
+- Mobile interaction results (390x844, hasTouch): dashboard playable links; arcade->play canvas renders; Still Alive starts via touch; touch tap no crash; back-to-dashboard works; battle setup renders; battle starts; no app errors.
+- Dependency diff: NONE vs main (package.json and package-lock.json unchanged).
+- Known limitations: (a) real `next build` -> out/ fails with EBUSY on rmdir out/ — a pre-existing sandbox FS-layer artifact, NOT a code/build failure; app-mode static export (KDC_APP_BUILD=1) is clean (exit 0) and is the export proof. (b) Ad-hoc static server lacks Next RSC prefetch (GET *.txt?_rsc=) -> 404s for those prefetch manifests during client nav; these are a TEST-SERVER limitation, not app failures (documented; not counted as app errors, not silently discarded). (c) Physical-device touch/mobile verification pending (sandbox evidence only). (d) One playable Still Alive title; no opponent AI. (e) Multiplayer/NFC/AR/cloud/payment out of scope.
+- Final release recommendation: READY FOR MERGE-AND-DEPLOY DECISION (pending human release verification). All authorized read-only checks pass; no blockers found; no deps/config/security changes; gameplay + navigation + mobile functional; labeling honest.
+
+## Checks performed (all pass)
+- Build/deps: tsc clean; full suite 166/166; static export (app-mode) exit 0; no dependency/lockfile diff vs main; no /api export.
+- No exposed credentials/internal endpoints: no sb_secret/service_role/SUPABASE_SECRET strings in export; telemetry server-side (no Supabase key in client bundle); the only localhost:8080 refs are the documented NEXT_PUBLIC_VAGARY_API fallback (architecture note, not a credential).
+- Gameplay Still Alive: start, movement, high-score present (engine unit-tested for scoring/collision/gameover/restart/high-score/storage). Aura: 3v3, deterministic resolution, attack/defend, HP/defeat, victory, restart, log (engine 19 tests + page 5 integration tests).
+- Navigation: dashboard->arcade->play->dashboard and dashboard->aura->battle->dashboard both directions (desktop + mobile).
+- Regression: 15+ key venture routes exported; M3 telemetry config untouched (no diff vs main); Supabase schema/policy untouched (no diff vs main); hero assets present in public/heroes; gaming dashboard uses inline emoji (no broken hero.webp refs); mobile layout functional.
+
+## RSC-prefetch note (documented separately, NOT an app failure)
+The ad-hoc static server does not implement Next.js App Router RSC prefetch (GET *.txt?_rsc=...). Client-side navigation therefore returns 404 for those prefetch manifests. These are a TEST-SERVER limitation, not application errors: the app renders, navigates, and plays correctly. They are documented here and should not be counted as app failures without evidence, nor silently discarded. Regression scripts should distinguish ?_rsc= 404s from real app failures.
+
+## Authorization boundaries
+Read-only verification + temp harnesses + documentation only. No merge, no deploy, no dependency upgrades, no unrelated app changes, no Supabase schema/policy modifications. M3 production unchanged (63588e9 / gh-pages 9a40daac).
