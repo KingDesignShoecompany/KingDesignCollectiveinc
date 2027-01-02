@@ -1,0 +1,322 @@
+# KDCI — M4 Functional Subsidiary Assessment (read-only audit)
+
+Status: Assessment only. No application edits, no dependency upgrades, no workflow changes,
+no deployment, no new features. KDCI remains the parent; each subsidiary keeps its identity;
+Gooniversity is kept separate from KDCI Gaming.
+Baseline: production `63588e9` → gh-pages `9a40daac` (M3 signed off, security accepted).
+
+Method: static source audit (routes, data modules, components) + documented runtime behavior
+from earlier verification. "Functional" = user can complete the intended interaction with real
+state; "decorative/fixture" = UI exists but is hardcoded/static with no data or backend; "partial"
+= works for some steps, not others.
+
+Legend: F = functional, P = partial, D = decorative/fixture (no real data or action), N = not implemented.
+
+## 1. Platform (KDCI parent)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Command deck (live telemetry) | LIVE from Supabase canvas aggregates; shows 0.97/10, 49 projects, 8 ventures; feed | same | none for aggregates | Done |
+| Deck map / canvas | SVG continents + arcs; zoom/node/telemetry toggles | interactive viz | toggles are UI, no data transform | Low |
+| Global search | `SearchCommandBar` present | cross-subsidiary search | verify it actually searches all data | Medium |
+| `/tma/` console | renders "Failed to load data."; `/tma/init/` 404 (static export, no OS API) | working telemetry console | needs a backend/API runtime (excluded by static export) | High (platform) |
+| `/safety/` | static alerts page | live alerts | needs data source | Medium |
+
+## 2. Vagary Index (travel-index / country / country-detail / stories)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Country browse/search/map | Works: 255-country snapshot (`data/countries.json`), search, world map (snapshot coords) | browse/map | none (snapshot is the floor) | Done |
+| Live Vagary API | `lib/vagary.api` points to `NEXT_PUBLIC_VAGARY_API || localhost:8080` — not public; falls back to snapshot | live data service | deploy/API for live mode (personalization, POIs, raster) | High |
+| Personalized guides / traveler profile | Not implemented (KPIs static: 255/211/$9.99/29) | profile influences recommendations | profile store + recommendation logic | High |
+| `$9.99` guide purchase | Price shown; no purchase flow in audited paths | buy a guide | checkout/payment for guides | High |
+| `/country-detail/` | Loads `countries.json`, tabs (Overview/…), capital from snapshot | per-country guide content | richer guide content; live enrich | Medium |
+| `/stories/` `/story-play/` | story-play plays stories with real media if present, simulated clock fallback | narrated playback | confirm media assets exist; TTS if required | Medium |
+
+## 3. KDCI Gaming (gaming / aura-champions / still-alive-arcade / leaderboards / tournaments / upcoming)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Aura Champions | Card catalog UI (static `CARDS`), filter/search only | playable card battler | game engine, battle logic, deck build, NFC tap flow | High |
+| Still Alive Arcade | Arcade page/UI (static) | playable arcade | actual game/interaction | High |
+| Leaderboards | Hardcoded `LEADERS` array in page (fixture) | live standings from play | backend + write path from matches | High |
+| Tournaments / Upcoming | Static listings | scheduled/real events | event/registration backend | Medium |
+| "Can visitors play?" | No — catalog/UI only; no engine, no matchmaking | playable | engine + backend (see M6 interactive experiences) | High |
+
+Note: keep Gooniversity separate; Aura Champions is KDCI Gaming, not Gooniversity.
+
+## 4. Shoe Brand (shoe-brand / products / product-detail / cart)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Catalog / product detail | `PRODUCTS` data; detail via `?sku=` | catalog | none | Done |
+| Add to cart | Works: `useCart` (localStorage), add/update/remove, persisted | cart | none for local cart | Done |
+| Cart page | Local cart, qty/total/clear work | cart | none | Done |
+| Checkout / purchase | Checkout button disabled — "demo only, no payment" | complete purchase | payment gateway + inventory/order backend | High |
+
+## 5. Quantum Wearables (quantum-wearables)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| UI interactions | Tabs (e.g. ECG), clock, animated particles (`Math.random`) | interactive dashboard | none for UI | Done (UI) |
+| Signal/sensor data | Simulated/particles; no device/API integration | real sensor/device signals | device integration or data feed | High |
+
+## 6. Innovation Hub (innovation-hub → patents / whitepapers / tech-stack)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Hub landing | Nav cards to patents/whitepapers/tech-stack | portal | none | Done |
+| Patents / Whitepapers / Tech-stack | Content pages (static) | actual IP docs/stacks | content depth; any IP registry linkage | Low/Medium |
+
+## 7. Kids Channel (kids-channel → stories / story-play)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Kids browse | Search + links to stories/story-play | browse | none | Done |
+| Story playback | story-play with media if present, simulated clock fallback | narrated stories | confirm media/TTS assets | Medium |
+
+## 8. Remaining corporate/ops pages (logistics, materials, sensors, thermal, reports, tech-stack, safety, spatial, bundles, countries, cards, card-detail, gooniversity/*, whitepapers, patents)
+
+| Feature | Current behavior | Expected | Missing impl | Priority |
+|---|---|---|---|---|
+| Thin pages (logistics/materials/sensors/thermal/reports/tech-stack ~30-50 lines) | Static landing/section content | operational dashboards with data | data sources + interactions | Medium |
+| `/bundles/` (travel) | static cards ("18 bundles, from $49") | bookable bundles | booking flow | High (travel product) |
+| `/countries/` `/cards/` `/card-detail/` | static listings/detail | usable browsing | confirm content completeness | Low |
+| Gooniversity (separate) | course/page + `/gooniversity/course` | course functionality | content/interaction (keep separate from Gaming) | Medium |
+
+## Cross-cutting findings
+
+1. **Data-source split is the main theme.** Several "products" are UI over committed snapshots (`countries.json`, static arrays) with live backends that are either local-only (`vagary` API on localhost:8080, OS API) or absent. On a static Pages deploy, anything requiring a server is non-functional by construction unless a hosted API/DB is added.
+2. **Real-but-local:** shoe cart (localStorage) genuinely works; checkout does not.
+3. **Fixtures:** gaming leaderboards are hardcoded arrays; travel KPI numbers and bundle/card counts are illustrative constants.
+4. **Simulated vs real:** quantum signals and story playback clocks are simulated/fallback by design; flagged so they aren't mistaken for live data.
+5. **Static-export constraint:** no server routes/proxies (`output: export`); anything needing a backend must move to a hosted service (Supabase functions/Edge, or an external API) to become functional.
+
+## Remediation backlog (implementation-ready, prioritized)
+
+P0 (product non-functional, high user impact):
+- Gaming: define target experience (playable?) and, if yes, engine + matchmaking + leaderboard write path; else reframe as catalog with honest expectations.
+- Travel: add guide purchase/checkout (or explicitly free/demo), and traveler profile → recommendation path; deploy/point the Vagary API or keep snapshot with clear "offline" labeling.
+- Shoe: payment gateway + order/inventory flow behind the existing cart.
+
+P1:
+- Quantum: real data source (device/feed) or clearly-labeled simulation.
+- `/tma/` console: provide a backend (static export cannot host one) or redirect to a working surface.
+- Tournaments/upcoming: event backend or static-with-honest-labels.
+
+P2:
+- Thin corporate pages: add data/interactions or consolidate.
+- `/bundles/`: booking flow.
+- Story media/TTS asset confirmation.
+- Global search: verify actual cross-data behavior.
+
+## Not changed
+No files edited in the app; no dependency/workflow/deployment changes; no new features. This document is an assessment (and, per M3 handling, can remain an uncommitted working draft unless you ask to commit it).
+
+---
+
+# Addendum — M4 live journey verification (browser, 2027-01-02)
+
+Baseline: production 63588e9 → gh-pages 9a40daac. Read-only; no code changes.
+Legend: PASS / PARTIAL / FAIL. "Real data" = committed/live data driving behavior; "simulated" = placeholder timer/particles/fixtures.
+
+## Journey 1 — Shoe Brand: Product → Add to Cart → Cart → Quantity → Total
+Result: **PASS**
+- Catalog loaded (6 products, filters, prices, stock).
+- Opened "Apex Runner V1" ($189), selected US 7, clicked Add to Cart.
+- Cart page: item present, badge updated, qty stepper (− / 1 / +) works; incremented to **2**.
+- Total recalculated to **$378.00** (2 × $189) — correct math.
+- Checkout button present but **disabled** ("demo only — no payment gateway").
+- Console: 0 errors.
+- Real vs simulated: REAL for browse/add/qty/total (localStorage cart). Purchase = NOT implemented (blocked).
+
+## Journey 2 — Kids Channel: Select story → Play media → Playback controls
+Result: **PARTIAL**
+- Library loads 8 stories (each card shows "Unable to play media.").
+- Opened "The Moonbear's Lullaby" (Luna/Child, Rain, 7:00, ages 4-6) via /story-play/?sid=moonbear.
+- Player shows story title/metadata and **real story text**; Play toggles to pause and advances a timer to 0:04.
+- BUT the page explicitly states: "STORY TIMER — AUDIO/VIDEO COMING SOON — Works fully offline; media will be added when available." No <audio>/<video> elements present.
+- Read Along / Chapters buttons exist (chapters view per source).
+- Console: 0 errors (no failed media requests).
+- Real vs simulated: story CONTENT real; MEDIA playback SIMULATED (placeholder timer). Actual audio/video not implemented.
+
+## Journey 3 — Vagary Index: Search country → Open details → Navigate back
+Result: **PASS (browse/details) with content-gated caveat**
+- Destinations list loads (255 countries); search box works — typing "japan" filtered to only "Japan".
+- Opened Japan via /country-detail/?country=Japan: header JAPAN, "Capital: Tokyo", "VAGARY GUIDE", "Status: Free preview", "250-country dataset".
+- Deeper tabs Entry/Climate/Currency/Attractions/TikTok show **🔒 locked** (only Overview available).
+- Back navigation returns to Destinations (search reset).
+- Console: 0 errors.
+- Real vs simulated: country list/search/detail from committed snapshot (real data); live Vagary API is localhost-only (not public) so offline fallback; deep guide content locked/placeholder.
+
+## Net assessment of the three journeys
+- Fully working: shoe browse→cart→qty→total (stop at disabled checkout).
+- Partial: kids story selection+reading work; media playback is a placeholder.
+- Works for browse/search/detail, but per-country deep guides are locked; live API not public.
+
+## Impact on M4 backlog
+- Shoe: cart+local is proven; P0 commerce backend (payment/orders/inventory) still required for "complete purchase".
+- Kids: story content is real; need actual audio/video assets (or TTS) to make "Play media" real; remove/replace "Unable to play media" + "coming soon" when assets land.
+- Vagary: browse/search/detail are solid (snapshot); P1 traveler profile/personalization + live API deployment remain; the locked deep tabs are an intentional/placeholder gate to be resolved or labeled.
+
+---
+
+# Addendum 2 — Gaming inventory & MVP specifications (read-only, 2027-01-02)
+
+Baseline: 63588e9 → 9a40daac. Read-only. No code/deps/workflow/deploy changes. Per your decisions:
+- Kids Channel: real media target (P1) — do NOT generate media or modify player during audit.
+- Vagary: locked = intentional free/premium; classify locked as PLANNED PREMIUM (not completed) (P1); no payment authorized.
+- Gaming: playable experiences; Still Alive Arcade = browser-playable first; Aura Champions = preserve 3v3 tactical identity, not a generic minigame.
+
+## A. Game inventory — Still Alive Arcade
+
+### What exists
+- Route `/still-alive-arcade/` (335 lines, client) — a **catalog/directory/marketing page**, not a game:
+  - `RETRO` array: Pac-Man, Galaga, Street Fighter II, Metal Slug — each with `playable: true` and an "Active" badge, but **no link, no iframe, no embedded player**. They are labels only (claimed playable, not playable).
+  - `BROWSER` array: Krunker, Shell Shockers, Townscaper, GeoGuessr — external third-party URLs (not embedded; clicking would leave the site).
+  - `MOBILE` (store listings) and `ARXR` (Aura Champions, Pixel Bloom, Arena Scope, Spectral Drift — metadata: NFC/summon/tactical/tournament flags).
+  - `KIDS` (Story Circle, Math Galaxy, Eco Quest, Verse Verse — age/edu/COFFA badges).
+  - Leaderboard: hardcoded `LEADERS` (NovaKnight 12,480 etc.) + "You" row — fixture, not live.
+  - Achievements (Explorer/Collector): static requirements, no tracking.
+  - Search box filters the catalog; no game state, scoring, or persistence.
+- Route `/gaming/still-alive-arcade/` (78 lines) — static landing linking to `/still-alive-arcade/`.
+- Route `/gaming/page.tsx` (136 lines) — division dashboard (static cards → leaderboards/tournaments).
+- Route `/gaming/leaderboards/` — hardcoded `LEADERS` fixture (see M4 addendum).
+- Route `/gaming/tournaments/` and `/gaming/upcoming/` — static listings.
+
+### Engines / dependencies
+- No game engine installed: Phaser, three, Pixi, Konva, canvas — all ABSENT. No socket.io (no realtime); no leaderboard service; no game state store.
+- No <canvas> game loop in any gaming route (canvas only in KDCICanvas/WorldMap, which are dashboard viz, not games).
+
+### Assets / sprites / audio / video
+- ZERO game assets. `public/` contains only 8 brand `heroes/*.png` (dashboard hero art). No sprites, tilesets, audio (mp3/ogg/wav), or video (mp4/webm). (android/ios build folders are Capacitor build outputs, not source assets.)
+
+### Input handling / scoring / state / persistence / integration
+- Input: none (no game loop/keyboard/touch handling for gameplay).
+- Scoring: none computed; leaderboard is a static array.
+- Game state/persistence: none (no save/progress; localStorage only used by shoe cart).
+- Integration points: `/gaming/` dashboard links to arcade/leaderboards/tournaments; leaderboard page data is disconnected from any play.
+
+### Conclusion
+Still Alive Arcade currently = a catalog page. Zero playable games, zero game assets, no engine. The "Active/playable" retro labels are aspirational/marketing only.
+
+## B. Game inventory — Aura Champions
+
+### What exists
+- Route `/gaming/aura-champions/` — a **card catalog UI**: static `CARDS` (4 cards: Blaze Shard/Fire/Epic, Frostbite/Water/Legendary, Thunder Claw/Lightning/Rare, Mist Warden/Air/Epic) with rarity/element/NFC flags, plus filter/search by rarity/element/query. No battle logic, no deck building beyond filters, no combat.
+- Arcade catalog entry lists Aura Champions as "AR Card Game", nfc/summon/tactical/tournament = true (metadata only).
+
+### Monster/equipment/combat rules
+- No separate monster/equipment data module; no combat rules implemented. (The aura-champions page only has card stats hp/atk/def as static card fields.)
+
+### AR/NFC / backend
+- No AR/NFC code; no NFC handling in the web app (the M2 project is an AR card-battler concept; the web catalog is UI only). No backend; no multiplayer; no persistence/progression.
+
+### Assets / engine
+- No engine, no sprites; card art is CSS/emoji text (no image assets). Zero game assets beyond brand heroes.
+
+### Conclusion
+Aura Champions currently = card collection/filter UI. No combat, no 3v3, no AR/NFC, no backend. The 3v3 tactical identity exists only as metadata/design intent.
+
+## C. Reusable assets / code
+- Reusable: `PageFrame`, `GlassCard`, `HeroBanner`, `SectionHeader`, `ImpactBar` (layout/UI kit); catalog data patterns (arrays) for titles; the shoe `useCart` hook is a precedent for a small client state store (not game-specific).
+- Not reusable as-is: nothing implements gameplay; no engine chosen; no sprite pipeline; no audio pipeline.
+
+## D. Architecture — frontend vs backend (proposed for MVP)
+
+### Still Alive Arcade — smallest genuinely playable browser game
+- Frontend: a single self-contained canvas/2D game (no engine to start; hand-rolled or a lightweight engine later). Game loop, input (keyboard/touch), collision/scoring, restart. Run client-side.
+- Backend (minimal, P2+): optional high-score table. Could be Supabase (already available for telemetry) or a simple API; not required for a single-player playable MVP.
+- Dependencies: either add a lightweight engine (e.g. a 2D engine) or hand-roll in canvas — recommend hand-roll/smallest dependency first to avoid scope creep. (Decision point: engine vs vanilla.)
+- Assets: need at least a sprite or procedural graphics; can start with procedural shapes (no asset files required) to keep MVP dependency-free.
+
+### Aura Champions — minimum viable 3v3 battle prototype
+- Frontend: preserve card catalog + add a battle view: 3v3 deck selection (or predefined teams), turn/attack/defend resolution using the card stats (hp/atk/def) already present, win/lose, restart. Keep the AR/NFC/tactical identity in UX copy and metadata; do NOT turn it into an unrelated arcade game.
+- Backend (separate, later): multiplayer matchmaking, NFC tap verification, persistent progression/profiles — explicitly backend-dependent, out of MVP scope.
+- Dependencies: resolution logic can be pure TS (no engine needed for a turn-based tactical battle); rendering via existing UI (cards) or a light canvas. Recommend pure-TS rules + UI for MVP; defer real-time/multiplayer/NFC to backend.
+- Assets: reuse existing card stat fields; art can be emoji/CSS placeholders for MVP (replace later).
+
+## E. Dependencies — existing vs missing
+- Existing: Next.js 16 (React 18), no game engine, no realtime, no game assets, no audio/video assets.
+- Missing (for playable gaming): a chosen runtime approach (engine vs vanilla); game loop/input/scoring/state; at least one game's content (rules/levels); for Aura: 3v3 team/definitions and combat resolution; optional backend (scores/multiplayer/NFC/progression); art/audio as needed.
+
+## F. Implementation backlog (ordered, actionable) — Still Alive MVP
+1. Pick runtime approach (vanilla canvas recommended for smallest dependency; or a lightweight engine if you prefer).
+2. Create a game module: loop, input, state, scoring, restart, responsive canvas; mount in a new `/gaming/still-alive-arcade/play` (or within arcade) route.
+3. Define one small game (e.g. dodge/collect or a simple shooter) with win/lose and score; procedural graphics first (no assets).
+4. Wire a minimal high-score (localStorage first; Supabase later) and tie it to `/gaming/leaderboards` (replace hardcoded fixture with live fetch when backend exists).
+5. Add incremental games (per your "add additional games incrementally").
+6. Accept tests: canvas renders, input moves entity, score updates, restart resets, no console errors, works on mobile touch.
+
+## G. Implementation backlog — Aura Champions MVP (3v3)
+1. Define 3v3 ruleset (teams of 3, turn/action resolution, hp/atk/def mapping from existing card fields).
+2. Build battle view: team/deck selection → battle sequence → win/lose → restart; keep catalog intact.
+3. Pure-TS combat module (testable); UI renders combat log/state.
+4. Preserve AR/NFC/tactical identity in labels; do not implement NFC/multiplayer in MVP (backend-dependent).
+5. Accept tests: deterministic resolution given inputs, 3v3 teams enforced, win/lose correct, restart works, catalog still functional, no console errors.
+
+## H. Acceptance tests (objective gameplay verification)
+- SPA: game canvas/board mounts; player input changes state; score increments/decrements per rule; game-over and restart produce fresh state; no runtime/console errors; responsive on mobile viewport.
+- AC: 3v3 enforcement (team size), deterministic combat for fixed inputs, win/lose correct, restart resets, catalog filters still work, no console errors.
+- Both: no build/lint regressions; tsc clean; existing 109 tests still pass (add gameplay tests as they're written).
+
+## I. Authorization boundaries
+- This turn: read-only inventory + specs only. No app/deps/workflow/deploy changes; no gameplay implemented yet; no media generated (Kids).
+- Next authorized step would be your explicit go to implement the MVP(s), starting with Still Alive (per your priority) or as you sequence.
+
+## J. Note on Kids/Vagary decisions (recorded)
+- Kids: real A/V target (P1); classify stories without media clearly; do not generate media/modify player in this audit.
+- Vagary: locked = planned premium; keep free/premium structure; no payment authorized; classify locked as planned, not completed.
+
+---
+
+# Addendum 3 — M4.1 Still Alive Arcade "Dodge & Collect" (implemented on feature/kdci-m4-still-alive)
+
+Status: IMPLEMENTED + verified locally. NOT merged/deployed (production still 63588e9 / 9a40daac).
+Baseline for branch: 63588e9. Branch: feature/kdci-m4-still-alive (0 ahead before this work; now ahead with M4.1).
+
+## Direction (approved)
+Vanilla HTML Canvas + TypeScript, no game-engine dependency, Next static-export compatible, keyboard + touch, collision + scoring, localStorage high score, restart/game-over, automated gameplay tests.
+
+## Files added/changed
+- src/lib/games/dodge-collect.ts — pure game core (state, tick, spawn, collision, scoring, game-over, restart, high-score storage). DOM-free → unit-testable.
+- src/lib/games/dodge-collect.test.ts — 9 tests (start, move+bounds, coin score, obstacle game-over+high-score, restart preserves high-score, idle no-op, storage load/save/invalid).
+- src/components/DodgeCollectCanvas.tsx — 'use client' canvas driver: rAF loop, keyboard (arrows/A-D + Space/Enter start/restart), pointer drag/tap start+move, renders canvas, score/best/status, Play/Restart button.
+- src/app/gaming/still-alive-arcade/play/page.tsx — 'use client' route mounting the canvas (Back to Arcade).
+- src/app/still-alive-arcade/page.tsx — added a "Playable now" card linking to the new play route (catalog/nav preserved).
+
+## Verification
+- tsc --noEmit: clean.
+- Vitest: 120/120 pass (109 prior + 9 new game-core tests), 19 files.
+- Web build (output:'export'): generated /gaming/still-alive-arcade/play/ and catalog link present; no /api leak. (Note: final `out/` dir hit a sandbox EBUSY rmdir artifact after successful page generation; app-mode build KDC_APP_BUILD=1 completed cleanly and exported the play route, confirming export compatibility.)
+- Live interaction (headless Chromium on app-mode export): loaded /gaming/still-alive-arcade/play/, canvas 480x640 present; clicked Play → button changed Play→Restart (status running); ArrowRight accepted; no page errors. (Earlier "click did nothing" was a stale/locked static-serve artifact, not a handler bug.)
+
+## Acceptance coverage
+- Start/Restart state transitions: yes (button Play→Restart; core restart tested).
+- Keyboard input: accepted (ArrowRight; core movement tested).
+- Scoring/game-over/restart/high-score: covered by 9 core unit tests (deterministic).
+- Touch: pointer handlers wired (not exercised in headless test; code path present).
+- Mobile responsiveness: canvas scales via CSS width:min(92vw,480px); touch-action none. (Physical-mobile check pending on a real device; emulator proves packaging/launch, not touch — per your standing rule.)
+
+## Known limits / next
+- Touch physical-device verification pending (per rule: don't close hardware/platform on emulator only).
+- Game is a single title (Dodge & Collect); additional arcade games per M4.1 "incrementally".
+- High score is localStorage; backend/scores (and replacing the hardcoded leaderboard) later.
+- Aura Champions 3v3 = M4.3, not started; preserved catalog + identity.
+
+## Authorization boundaries
+No merge, no deploy, no production change. M3 stays 63588e9 / gh-pages 9a40daac. Drafts (M3_SQL_PROVENANCE_RECONCILIATION.md, M4_FUNCTIONAL_ASSESSMENT.md) kept. Implementation only on feature/kdci-m4-still-alive.
+
+---
+
+## Addendum 4 — fresh ad-hoc verification of M4.1 (post-commit; not suite-green)
+Run as a temp script (hermes-verify- prefix, cleaned after) against the committed M4.1 on feature/kdci-m4-still-alive. 11/11 PASS, 0 failures. Explicit: AD-HOC verification, not canonical suite-green.
+
+Checks:
+- tsc --noEmit clean (via node_modules/typescript/bin/tsc, not .bin shim).
+- game-core focused suite: 9 tests pass (status 0).
+- app-mode static build (KDC_APP_BUILD=1) exit 0; /gaming/still-alive-arcade/play/ exported; no /api leak.
+- Headless Chromium against the app-mode export: canvas mounts (480x640); Play button present; click Play -> button flips to Restart (running); ArrowRight accepted; no page errors.
+- Full vitest sanity: 120 passed, status 0.
+
+Note: two script-only false-fails were encountered and fixed during verification — (a) invoking .bin shims via spawnSync returns status null under MSYS (use node <pkg>/<entry> instead), and (b) vitest 5 summary formatting (whitespace/format) made naive regexes fail while tests passed; checks now key on exit status + normalized output. These were harness issues, not code regressions.
