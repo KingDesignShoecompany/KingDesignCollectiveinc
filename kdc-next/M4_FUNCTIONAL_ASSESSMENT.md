@@ -424,3 +424,51 @@ Fresh temp script (hermes-verify-m43, Temp, auto-cleaned) against d74b9d7 — 15
 
 ## Authorization boundaries
 No merge into main, no deploy, no M3 security config changes, no unrelated dependency changes. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
+
+---
+
+# Addendum 7 — M4.4 Gaming Dashboard Integration (feature/kdci-m4-still-alive)
+
+Status: IMPLEMENTED + verified locally (ad-hoc, not suite-green). NOT merged/deployed. Production M3 unchanged (63588e9 / gh-pages 9a40daac).
+Branch: feature/kdci-m4-still-alive. HEAD after M4.4 implementation commit: ee5acc6 (7 ahead of main).
+
+## What M4.4 changed
+- /gaming/ dashboard (src/app/gaming/page.tsx):
+  - Two playable cards now link DIRECTLY to the playable routes: Aura -> /gaming/aura-champions/battle/ ("Play 3v3"), Still Alive -> /gaming/still-alive-arcade/play/ ("Play Dodge & Collect"). Badges: "Playable · prototype" / "Playable". Scope notes state what is/isn't included.
+  - Added explicit "Catalog only" card row (Aura catalog, Arcade floor) — clearly not playable in-browser.
+  - Relabeled Leaderboards -> "Static demo" (note: sample/demo scores, not live) and Active Tournaments -> "Static showcase" (note: illustrative schedule, not live bracket data).
+  - Aura playable card note states multiplayer/NFC/AR are NOT operational in this build.
+- /gaming/still-alive-arcade/page.tsx: added "Play now" CTA -> /gaming/still-alive-arcade/play/; highlighted catalog tiles labeled "Catalog"; added "← Gaming dashboard" back-link.
+- /gaming/still-alive-arcade/play/page.tsx: back-link re-pointed to /gaming/still-alive-arcade/ (was /still-alive-arcade/); added "Gaming dashboard →" link; noted keyboard/touch controls.
+- /gaming/aura-champions/battle/page.tsx: added "Gaming dashboard →" link alongside back-to-Aura.
+- /gaming/aura-champions/page.tsx and /still-alive-arcade/page.tsx: added "← Gaming dashboard" back-links.
+- page.test.tsx (4 integration tests): playable entry links present (battle + play); honest playable vs catalog-only labels; static/demo leaderboard labels; catalog-only destinations.
+
+## Verification (ad-hoc; not suite-green)
+Fresh temp script (hermes-verify-m44, Temp, auto-cleaned) against ee5acc6 — 28/28 PASS, 0 failures:
+- tsc clean; full vitest 166 passed (status 0); app-mode build exit 0; all 5 gaming routes exported; no /api leak.
+- Dashboard: links to Aura battle + Still Alive play; "Catalog only" labeled; leaderboards/tournaments labeled static/demo; NFC/multiplayer "NOT operational" stated.
+- Navigation both directions verified live: dashboard->arcade->play (canvas + Play->Restart starts game) and play->arcade->dashboard; dashboard->battle (setup + Start + Attack log line) and battle->aura->dashboard.
+- No app-level console/page errors (RSC prefetch 404s excluded as harness noise -- see RSC note).
+- No new dependencies.
+
+## Known limitation (documented separately, NOT an app failure)
+The ad-hoc static test server does not implement Next.js App Router RSC prefetch (GET *.txt?_rsc=...), so client-side navigation emits 404s for those prefetch manifests. These are a TEST-SERVER limitation, not application errors: the app renders, navigates, and plays correctly; the only non-200 responses observed are ?_rsc= prefetch manifests. Documented here per instruction; regression scripts should distinguish ?_rsc= 404s from real app failures.
+
+## Acceptance coverage (M4.4 requirements)
+- KDCI Gaming dashboard featuring both playable experiences with clear entry points + distinct identity: yes (hub page upgraded; playable vs catalog-only separated; division identity kept).
+- Arcade: catalog maintained, playable accessible, search/category filtering preserved (catalog untouched functionally + dashboard back-link): yes.
+- Aura: card catalog maintained, 3v3 accessible, combat mechanics/restart preserved (engine untouched; CTA + back-links added): yes.
+- Navigation: dashboard->arcade->play and dashboard->aura->battle, both directions, all verified live: yes.
+- Honest labeling: playable vs catalog-only; leaderboards/tournaments not presented as live; AR/NFC/multiplayer not labeled operational: yes.
+- Verification: tsc, full suite 166/166, static export, both playable routes exported, both-direction nav, gameplay interactions intact, no app errors, no new deps: yes.
+- Mobile controls/layout: responsive CSS (canvas scales, flex wrap, grids) verified by build/render; physical-device touch/mobile check still pending (not closed on sandbox evidence only).
+
+## Known limits / next
+- Physical-device touch/mobile verification pending (deliberately not closed on sandbox evidence).
+- RSC-prefetch 404s are a test-server limitation (documented above), not app failures.
+- One playable Still Alive title; opponent AI variety not added (deferred per user's recommendation to finish integration first).
+- Multiplayer/NFC/AR/cloud/payment remain separate tracks (not started).
+
+## Authorization boundaries
+No merge into main, no deploy, no M3 security changes, no unrelated features. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
