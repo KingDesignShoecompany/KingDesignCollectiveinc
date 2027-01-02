@@ -260,6 +260,8 @@ function ProductRow({
 // ─── Interactive sensor network ────────────────────────────────────────────
 function SensorGrid() {
   const [active, setActive] = useState('ecg');
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   return (
     <div>
@@ -378,7 +380,7 @@ function SensorGrid() {
             </div>
             <div>Timestamp</div>
             <div style={{ color: 'var(--muted)' }}>
-              {new Date().toLocaleTimeString()}
+              {mounted ? new Date().toLocaleTimeString() : '--:--:--'}
             </div>
           </div>
         </div>

@@ -81,7 +81,7 @@ export default function GamingDivisionPage() {
                 <div className="glass-card-note">{g.meta}</div>
                 {g.note && <div className="glass-card-note" style={{ fontSize: 12, opacity: 0.85 }}>{g.note}</div>}
                 <div className="glass-card-actions">
-                  <a className="btn-gold">{g.cta}</a>
+                  <span className="btn-gold">{g.cta}</span>
                 </div>
               </GlassCard>
             </Link>
@@ -116,9 +116,7 @@ export default function GamingDivisionPage() {
               ))}
             </div>
             <div className="panel-sub">Illustrative schedule — not live bracket data.</div>
-            <Link href="/gaming/tournaments" style={cardStyle}>
-              <a className="btn-gold">View All Tournaments</a>
-            </Link>
+            <Link href="/gaming/tournaments" className="btn-gold" style={cardStyle}>View All Tournaments</Link>
           </div>
 
           <div className="glass-card" style={{ padding: 18 }}>
@@ -134,9 +132,7 @@ export default function GamingDivisionPage() {
               ))}
             </div>
             <div className="panel-sub">Sample/demo scores — not live player data.</div>
-            <Link href="/gaming/leaderboards" style={cardStyle}>
-              <a className="btn-gold">Full Leaderboards</a>
-            </Link>
+            <Link href="/gaming/leaderboards" className="btn-gold" style={cardStyle}>Full Leaderboards</Link>
           </div>
 
           <div className="glass-card" style={{ padding: 18 }}>
