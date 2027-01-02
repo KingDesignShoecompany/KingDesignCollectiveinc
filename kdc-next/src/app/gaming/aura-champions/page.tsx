@@ -52,6 +52,18 @@ export default function AuraChampionsPage() {
           search={{ value: q, onChange: setQ, placeholder: 'Search cards...' }}
         />
 
+        {/* 3v3 battle entry (M4.3) — playable browser prototype */}
+        <div className="glass-card" style={{ padding: 16, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '2rem' }}>⚔️</span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <div style={{ fontWeight: 700, fontSize: 18 }}>3v3 Arena — playable prototype</div>
+            <div className="glass-card-meta" style={{ margin: 0 }}>
+              Build two teams of 3, fight turn-based (initiative by ATK, attack/defend, HP, victory/defeat).
+            </div>
+          </div>
+          <Link href="/gaming/aura-champions/battle/" className="btn-gold">Enter 3v3 Arena →</Link>
+        </div>
+
         <div className="filter-row">
           {RARITIES.map((r) => (
             <button
