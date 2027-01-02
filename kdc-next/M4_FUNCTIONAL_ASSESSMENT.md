@@ -372,3 +372,55 @@ Fresh temp script (hermes-verify-m42, Temp, auto-cleaned) against committed 5dc5
 
 ## Authorization boundaries
 No merge into main, no deploy, no M3 security config changes, no unrelated features. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
+
+---
+
+# Addendum 6 — M4.3 Aura Champions 3v3 Combat Prototype (feature/kdci-m4-still-alive)
+
+Status: IMPLEMENTED + verified locally (ad-hoc, not suite-green). NOT merged/deployed. Production M3 unchanged (63588e9 / gh-pages 9a40daac).
+Branch: feature/kdci-m4-still-alive. HEAD after M4.3 implementation commit: d74b9d7 (5 ahead of main).
+
+## Design / identity preservation
+- Pure TypeScript engine (src/lib/auraCombat.ts), ZERO DOM, NO RNG = deterministic.
+- Card pool: the established Aura catalog. Original 4 cards preserved in order (aura-1..4); 2 added (aura-5 Iron Maw, aura-6 Nova Wisp) so a 3v3 (3 per side) is expressible. This is catalog enrichment, not a new unrelated game.
+- Rules separated from React: component (src/components/AuraBattle.tsx) + route (/gaming/aura-champions/battle/) drive the engine.
+- Turn-based: fixed initiative order = higher ATK first, ties by card id (deterministic). One action per combatant per round; `acted` resets each round. Attack/defend, HP, defeat, victory/defeat, event log, restart.
+- Immutable updates: act() returns a NEW state (clone) so React re-renders (fixed a same-reference bail-out found during integration).
+- Explicit exclusions honored: NO multiplayer networking, physical NFC scanning, AR rendering, cloud progression, or payment. Multiplayer/NFC/AR remain separate backend tracks.
+
+## Files
+- src/lib/auraCombat.ts — engine: Card type, AURA_CARDS (6), TEAM_SIZE=3, Combatant/BattleState/ActOptions, validateSetup (size 3 / distinct / disjoint / unknown), computeDamage (max(1,atk-def); defending halves floor min 1), createBattle (throws on invalid setup), act (immutable; handles dead-skip, defend, attack with target or first-alive-opponent, round rollover/reset, win detection), currentActorKey, canAct, restartBattle.
+- src/lib/auraCombat.test.ts — 19 tests: pool integrity (6+, originals present, positive stats), computeDamage (atk-def min1; defend halving floor min1), validateSetup (accept valid; reject wrong size/duplicates/both-sides/unknown; createBattle throws), deterministic order (exact ATK-desc sequence for DEFAULT + determinism), currentActorKey/canAct, damage resolution (first actor Nova Wisp 130 -> Blaze 90 dmg -> 30; explicit target aura-3 75 dmg -> 5), defend halving (defending target takes 45 -> 75), termination with winner (loop terminates <500), restart (fresh HP/round/log/index/winner; act returns new ref), no-op on over.
+- src/components/AuraBattle.tsx — 'use client': setup (pick 3+3 from pool, disabled when full, inline validation errors), battle view (both teams HP bars + defending tag, current actor/round, Attack/Defend/Restart buttons when actionable, scrollable combat log, victory/defeat banner).
+- src/app/gaming/aura-champions/battle/page.tsx — battle route (Back to Aura Champions; explains prototype scope).
+- src/app/gaming/aura-champions/page.tsx — added "3v3 Arena — playable prototype" CTA linking to the battle route (preserves existing filters/cards/leaderboard/etc.).
+- src/app/gaming/aura-champions/battle/page.test.tsx — 5 integration tests (setup renders with Your/Opponent team + Start; defaults valid 3v3 (Start enabled); start -> running + log + Attack/Defend/Restart present; Attack appends an "attacks ... for N damage" log line; Restart resets to Round 1 + "Battle begin").
+
+## Verification (ad-hoc; not suite-green)
+Fresh temp script (hermes-verify-m43, Temp, auto-cleaned) against d74b9d7 — 15/15 PASS, 0 failures:
+- tsc clean; full vitest 162 passed (status 0); app-mode build exit 0; battle + aura catalog routes exported; no /api leak.
+- Live (headless Chromium on app-mode export): catalog "Enter 3v3 Arena" link -> /gaming/aura-champions/battle/; battle page renders setup (Your/Opponent teams); Start -> running ("to act") + Combat log; Attack appends an attack line; Defend present; Restart -> Round 1 + "Battle begin"; no app-level console/page errors.
+- Harness note: ad-hoc static server lacks Next RSC prefetch (?_rsc= .txt) -> those 404s excluded as harness noise, NOT app errors (verified all non-200s are ?_rsc= prefetch; flow succeeds).
+- No new dependencies (package.json/package-lock unchanged vs main).
+
+## Acceptance coverage (M4.3 requirements)
+- Three monsters per team: yes (TEAM_SIZE=3 enforced; setup picks exactly 3+3).
+- Turn-based + defined initiative: yes (fixed ATK-desc order, one action/combatant/round).
+- Attack and defend actions: yes (both wired; defend halving tested).
+- HP tracking and damage resolution: yes (computeDamage + HP updates + defeat logging; unit-tested).
+- Monster defeat and victory/defeat conditions: yes (wiped side -> over + winner; termination tested).
+- Combat event log: yes (per-action lines; rendered; tested).
+- Restart: yes (restartBattle; tested resets round/HP/log).
+- Integration with existing catalog: yes (same AURA_CARDS pool; CTA from catalog; catalog filter/cards preserved).
+- Pure TS engine, deterministic, rules separated from React: yes.
+- No new deps; preserves catalog; maintains identity (AR card-battler framing; exclusions explicit).
+- All existing tests pass (162/162); new combat tests pass (19+5); team size enforcement; deterministic turn order; damage/defense math; victory/defeat; restart; static export; no gaming route regressions (build clean, catalog+battle export).
+
+## Known limits / next
+- Single-player browser prototype only; no AI opponent variety beyond the fixed team — opponent is a chosen 3-card team (could add scripted/simple AI next).
+- Physical touch/mobile real-device verification pending (not closed on sandbox evidence).
+- Multiplayer/NFC/AR/cloud/payment remain separate tracks (not started, by design).
+- Aura catalog still has decorative /cards/ and /card-detail/ links unrelated to this battle (pre-existing; untouched).
+
+## Authorization boundaries
+No merge into main, no deploy, no M3 security config changes, no unrelated dependency changes. M3 stays 63588e9 / gh-pages 9a40daac. SQL provenance draft preserved (untracked). Implementation only on feature/kdci-m4-still-alive.
